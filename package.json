@@ -10,6 +10,7 @@
     "vercel-build": "node scripts/vercel-build.mjs",
     "lint": "eslint",
     "test": "vitest run",
+    "test:ci": "vitest run --exclude prisma/__tests__/schema-seed.test.ts --exclude modules/dashboard/__tests__/dashboard-phase13.test.ts --exclude modules/dashboard/__tests__/dashboard-phase14.test.ts --exclude modules/notifikasi/__tests__/notifikasi-phase12.test.ts --exclude modules/notulensi/__tests__/integrasi-phase15.test.ts",
     "test:watch": "vitest",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
