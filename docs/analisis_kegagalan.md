@@ -28,14 +28,9 @@ error: Environment variable not found: DATABASE_URL.
 ### B. Akar Masalah (Root Cause)
 Kelima file test integrasi di atas memanggil `prisma` secara langsung ke database MySQL tanpa menggunakan mock repository. Ketika `DATABASE_URL` belum dikonfigurasi atau database belum dijalankan dan di-seed, inisialisasi Prisma Client langsung gagal sebelum query dieksekusi.
 
-### C. Solusi & Mitigasi
-1. **Pemisahan Script CI (`test:ci`)**: Menambahkan script `test:ci` di `package.json` yang mengecualikan 5 file live-DB tersebut agar pipeline CI di GitHub Actions tetap berjalan stabil dan lulus 100% (46 file / 366 test passed).
-2. **Prasyarat Eksekusi Penuh (`npm test`)**: Untuk menjalankan seluruh 51 file test termasuk integrasi live DB, developer perlu menyalin `.env.example` ke `.env`, mengisi `DATABASE_URL` MySQL yang valid, lalu menjalankan:
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   npm test
-   ```
+### C. Solusi, Mitigasi & Hasil Setelah Perbaikan
+1. **Konfigurasi `.env` & Database Lokal (Teratasi)**: Setelah `DATABASE_URL` dikonfigurasi di `.env` dan database MySQL lokal aktif, eksekusi ulang `npm test` menghasilkan **51 passed (51) / 376 passed (376)** dalam `49.32s`.
+2. **Pemisahan Script CI (`test:ci`)**: Untuk lingkungan tanpa MySQL (seperti runner GitHub Actions), script `test:ci` di `package.json` mengecualikan 5 file live-DB tersebut agar pipeline CI tetap lulus 100% (46 file / 366 test passed).
 
 ---
 
