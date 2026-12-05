@@ -1,0 +1,319 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Button, Card, ErrorState, Skeleton, StatusChip } from "@/components/ui";
+import { getInitials } from "@/lib/utils";
+import { useSubmitBukti, useTicketDetail } from "../hooks/use-tickets";
+import { formatTargetQuantity, isAccumulativeSatuan } from "../satuan";
+import { BuktiItemList } from "./bukti-item-list";
+import { EvaluasiSkpCard } from "./evaluasi-skp-card";
+import { SuratTugasCard } from "./surat-tugas-card";
+import { UploadBuktiModal } from "./upload-bukti-modal";
+
+export interface DosenTicketDetailProps {
+  ticketId: string;
+  userFullName: string;
+}
+
+function formatLongDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export function DosenTicketDetail({
+  ticketId,
+  userFullName,
+}: DosenTicketDetailProps) {
+  const { data: ticket, isLoading, isError, error, refetch } =
+    useTicketDetail(ticketId);
+  const submitMutation = useSubmitBukti(ticketId);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [uploadInitialUrutan, setUploadInitialUrutan] = useState<
+    number | undefined
+  >(undefined);
+
+  function openUploadModal(urutan?: number) {
+    setUploadInitialUrutan(urutan);
+    setUploadModalOpen(true);
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-16 w-full rounded-3xl" />
+        <Skeleton className="h-96 w-full rounded-3xl" />
+      </div>
+    );
+  }
+
+  if (isError || !ticket) {
+    return (
+      <ErrorState
+        message={
+          error instanceof Error
+            ? error.message
+            : "Detail tiket penugasan tidak ditemukan."
+        }
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  const isRejected = ticket.status === "Ditolak";
+  const canEdit = ticket.status !== "Tercapai";
+  const isAccumulative = isAccumulativeSatuan(
+    ticket.satuan,
+    ticket.kuantitasDitugaskan,
+  );
+  const uniqueBuktiCount = new Set(
+    ticket.isianBukti.map((ib) => ib.urutanSubmisi),
+  ).size;
+
+  async function handleQuickResubmit(action: "draft" | "submit") {
+    if (!ticket) return;
+    if (ticket.isianBukti.length === 0) {
+      setUploadModalOpen(true);
+      return;
+    }
+    await submitMutation.mutateAsync({
+      action,
+      submissions: ticket.isianBukti.map((ib) => ({
+        formatBuktiId: ib.formatBuktiId,
+        urutanSubmisi: ib.urutanSubmisi,
+        nilaiIsian: ib.nilaiIsian,
+      })),
+    });
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Header with Breadcrumb */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-heading text-h4 font-bold text-ink">
+            Tiket {ticket.kodeTiket}
+          </h2>
+          <p className="mt-1 text-body-sm text-ink-muted">
+            <Link href="/tiket" className="hover:text-brand hover:underline">
+              Tiket Saya
+            </Link>{" "}
+            &rsaquo; Detail &middot; {ticket.namaTarget}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <span className="rounded-full bg-card px-4 py-1.5 text-body-sm font-semibold text-brand shadow-xs border border-border-soft">
+            Tahun {ticket.tahunTarget}
+          </span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-heading text-body-sm font-bold text-on-secondary">
+            {getInitials(userFullName)}
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Informasi Penugasan + Bukti Kegiatan */}
+        <div className="lg:col-span-7 space-y-6">
+          <Card className="p-6 space-y-4">
+            <h3 className="font-heading text-h6 font-bold text-ink">
+              Informasi Penugasan
+            </h3>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-12 gap-y-2.5 text-body-sm">
+              <dt className="sm:col-span-4 text-ink-muted">Target</dt>
+              <dd className="sm:col-span-8 font-medium text-ink">
+                : {ticket.kodeTarget} {ticket.namaTarget}
+              </dd>
+
+              <dt className="sm:col-span-4 text-ink-muted">Dosen</dt>
+              <dd className="sm:col-span-8 font-medium text-ink">
+                : {ticket.dosenNama}
+              </dd>
+
+              <dt className="sm:col-span-4 text-ink-muted">Ditugaskan oleh</dt>
+              <dd className="sm:col-span-8 font-medium text-ink">
+                : Mochamad Iqbal Ardimansyah, S.T., M.Kom. (Kaprodi)
+              </dd>
+
+              <dt className="sm:col-span-4 text-ink-muted">Tenggat</dt>
+              <dd className="sm:col-span-8 font-medium text-ink">
+                : {formatLongDate(ticket.tenggatWaktu)}
+              </dd>
+
+              <dt className="sm:col-span-4 text-ink-muted">Kuantitas</dt>
+              <dd className="sm:col-span-8 font-medium text-ink">
+                : Target{" "}
+                {formatTargetQuantity(
+                  ticket.kuantitasDitugaskan,
+                  ticket.satuan,
+                )}{" "}
+                &middot;{" "}
+                {isAccumulative
+                  ? `${uniqueBuktiCount} berkas bukti`
+                  : `terisi ${ticket.progresSubmisiCount}`}
+              </dd>
+            </dl>
+          </Card>
+
+          <Card className="p-6 space-y-4">
+            <h3 className="font-heading text-h6 font-bold text-ink">
+              Bukti Kegiatan &amp; Surat Penugasan
+            </h3>
+
+            <SuratTugasCard
+              ticketId={ticket.id}
+              fileSuratTugas={ticket.fileSuratTugas}
+              canManage={false}
+            />
+
+            <BuktiItemList
+              ticket={ticket}
+              mode="dosen"
+              onEditItem={(urutan) => openUploadModal(urutan)}
+              onAddNextItem={(nextUrutan) => openUploadModal(nextUrutan)}
+            />
+          </Card>
+        </div>
+
+        {/* Right Column: Catatan Kaprodi + Riwayat Verifikasi */}
+        <div className="lg:col-span-5 space-y-6">
+          <Card className="p-6 space-y-4">
+            <h3 className="font-heading text-h6 font-bold text-ink">
+              Catatan Kaprodi
+            </h3>
+
+            <div>
+              <StatusChip
+                status={
+                  isRejected
+                    ? "Ditolak · Perlu Revisi"
+                    : ticket.status.replace(/_/g, " ")
+                }
+                tone={isRejected ? "danger" : undefined}
+              />
+            </div>
+
+            <div
+              className={`rounded-2xl p-4 space-y-2 ${
+                isRejected ? "bg-danger-bg/50" : "bg-surface"
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary font-heading text-body-sm font-bold text-on-secondary">
+                  MI
+                </span>
+                <div>
+                  <p className="text-body-sm font-bold text-ink">
+                    Mochamad Iqbal Ardimansyah, S.T., M.Kom.
+                  </p>
+                  <p className="text-[11px] text-ink-muted">
+                    Kaprodi RPL &middot; {formatLongDate(ticket.tanggalDibuat)}
+                  </p>
+                </div>
+              </div>
+              <p className="text-body-sm text-ink leading-relaxed">
+                {ticket.catatanKaprodi ??
+                  "Silakan lengkapi seluruh format isian bukti sesuai ketentuan master target."}
+              </p>
+            </div>
+
+            {isRejected && (
+              <div className="space-y-2">
+                <p className="text-body-sm font-semibold text-ink">
+                  Yang perlu diperbaiki
+                </p>
+                <ul className="space-y-1.5 text-body-sm text-ink">
+                  <li className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-danger shrink-0" />
+                    Periksa kembali kelengkapan berkas bukti yang ditolak
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent shrink-0" />
+                    Rincian baru {ticket.progresSubmisiCount} dari{" "}
+                    {ticket.kuantitasDitugaskan} {ticket.satuan.toLowerCase()}
+                  </li>
+                </ul>
+              </div>
+            )}
+
+            {canEdit && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                <Button
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                  isLoading={submitMutation.isPending}
+                  onClick={() => openUploadModal(undefined)}
+                >
+                  {isRejected
+                    ? "Perbaiki & Kirim Ulang"
+                    : "Unggah / Perbarui Bukti"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="md"
+                  fullWidth
+                  isLoading={submitMutation.isPending}
+                  onClick={() => void handleQuickResubmit("draft")}
+                >
+                  Simpan Draf
+                </Button>
+              </div>
+            )}
+          </Card>
+
+          <EvaluasiSkpCard ticket={ticket} canEdit={false} />
+
+          <Card className="p-6 space-y-4">
+            <h3 className="font-heading text-h6 font-bold text-ink">
+              Riwayat Verifikasi
+            </h3>
+
+            <ol className="space-y-3">
+              {ticket.riwayatTiket.map((rt) => {
+                const isRejectHistory = rt.statusRiwayat
+                  .toLowerCase()
+                  .includes("ditolak");
+                return (
+                  <li key={rt.id} className="flex items-start gap-3">
+                    <span
+                      className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${
+                        isRejectHistory ? "bg-danger" : "bg-primary"
+                      }`}
+                    />
+                    <div>
+                      <p className="text-body-sm font-semibold text-ink">
+                        {rt.statusRiwayat}
+                      </p>
+                      <p className="text-[12px] text-ink-muted">
+                        {rt.aktorNama} &middot; {formatLongDate(rt.createdAt)}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
+        </div>
+      </div>
+
+      <UploadBuktiModal
+        key={
+          uploadModalOpen
+            ? `upload-${ticket.id}-${uploadInitialUrutan ?? "auto"}-${ticket.isianBukti.length}`
+            : "upload-closed"
+        }
+        isOpen={uploadModalOpen}
+        onClose={() => setUploadModalOpen(false)}
+        ticket={ticket}
+        initialUrutan={uploadInitialUrutan}
+      />
+    </div>
+  );
+}
