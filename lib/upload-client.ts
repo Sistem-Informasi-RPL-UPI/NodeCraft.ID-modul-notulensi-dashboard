@@ -1,5 +1,6 @@
 import { upload } from "@vercel/blob/client";
 import { MAX_UPLOAD_SIZE_BYTES } from "./constants";
+import { AppError } from "./http";
 import {
   buildUploadPathname,
   isAllowedUpload,
@@ -25,13 +26,13 @@ export async function uploadStoredFile(
   failureMessage = "Gagal mengunggah berkas.",
 ): Promise<UploadedStoredFile> {
   if (file.size <= 0) {
-    throw new Error("Berkas yang diunggah kosong.");
+    throw new AppError("BAD_REQUEST", "Berkas yang diunggah kosong.");
   }
   if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-    throw new Error("Ukuran berkas melebihi batas maksimal 10 MB.");
+    throw new AppError("BAD_REQUEST", "Ukuran berkas melebihi batas maksimal 10 MB.");
   }
   if (!isAllowedUpload(folder, file.name)) {
-    throw new Error("Tipe berkas tidak diizinkan untuk kategori ini.");
+    throw new AppError("BAD_REQUEST", "Tipe berkas tidak diizinkan untuk kategori ini.");
   }
 
   if (process.env.NEXT_PUBLIC_STORAGE_DRIVER === "blob") {
@@ -57,7 +58,11 @@ export async function uploadStoredFile(
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(payload?.error?.message ?? failureMessage);
+    throw new AppError(
+      "BAD_REQUEST",
+      payload?.error?.message ?? failureMessage,
+      response.status,
+    );
   }
 
   return payload.data;

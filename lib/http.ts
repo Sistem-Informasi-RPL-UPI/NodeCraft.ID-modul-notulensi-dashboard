@@ -89,7 +89,7 @@ export function handleRouteError(error: unknown): NextResponse<ApiErrorShape> {
     if (prismaCode === "P2003") {
       return apiError(
         "BAD_REQUEST",
-        "Referensi data tidak valid atau sesi telah diperbarui di database. Silakan muat ulang halaman atau login ulang.",
+        "Referensi data tidak valid atau sesi telah diperbarui. Silakan muat ulang halaman atau login ulang.",
         400,
       );
     }
@@ -103,7 +103,7 @@ export function handleRouteError(error: unknown): NextResponse<ApiErrorShape> {
     if (prismaCode === "P2025") {
       return apiError(
         "NOT_FOUND",
-        "Data yang diminta tidak ditemukan di database.",
+        "Data yang diminta tidak ditemukan.",
         404,
       );
     }
@@ -114,6 +114,17 @@ export function handleRouteError(error: unknown): NextResponse<ApiErrorShape> {
     "Terjadi kesalahan pada server.",
     500,
   );
+}
+
+/**
+ * Pesan error yang aman ditampilkan ke pengguna. Hanya pesan `AppError` 4xx
+ * (ditulis server untuk pengguna) yang diteruskan; error jaringan, 5xx, dan
+ * error tak dikenal memakai `fallback`.
+ */
+export function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof AppError && error.status < 500
+    ? error.message
+    : fallback;
 }
 
 export async function apiFetch<T>(
