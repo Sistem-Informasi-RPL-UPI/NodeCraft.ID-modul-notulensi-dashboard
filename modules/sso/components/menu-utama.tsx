@@ -1,4 +1,4 @@
-import { ArrowUpRight, KeyRound, LayoutGrid } from "lucide-react";
+import { ArrowUpRight, KeyRound, LayoutGrid, Users } from "lucide-react";
 import Link from "next/link";
 import { BrandLogo, LogoutConfirmButton } from "@/components/layout";
 import { Card } from "@/components/ui";
@@ -31,6 +31,14 @@ export const SSO_ADMIN_MODULE: LaunchableModule = {
   external: false,
 };
 
+export const USERS_ADMIN_MODULE: LaunchableModule = {
+  id: "users-management",
+  name: "Manajemen User",
+  description: "Tambah, ubah, dan hapus akun beserta role-nya.",
+  url: "/users",
+  external: false,
+};
+
 export interface MenuUtamaProps {
   namaLengkap: string;
   role: UserRole;
@@ -39,12 +47,15 @@ export interface MenuUtamaProps {
 
 function ModuleCard({ module }: { module: LaunchableModule }) {
   const isSsoAdminCard = module.id === SSO_ADMIN_MODULE.id;
+  const isUsersCard = module.id === USERS_ADMIN_MODULE.id;
   const content = (
     <Card className="group flex h-full flex-col justify-between gap-6 p-6 transition-shadow hover:shadow-md">
       <div className="space-y-3">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary">
           {isSsoAdminCard ? (
             <KeyRound className="h-6 w-6" />
+          ) : isUsersCard ? (
+            <Users className="h-6 w-6" />
           ) : (
             <LayoutGrid className="h-6 w-6" />
           )}
@@ -57,7 +68,11 @@ function ModuleCard({ module }: { module: LaunchableModule }) {
         )}
       </div>
       <span className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-primary">
-        {isSsoAdminCard ? "Buka manajemen SSO" : "Buka modul"}
+        {isSsoAdminCard
+          ? "Buka manajemen SSO"
+          : isUsersCard
+            ? "Buka manajemen user"
+            : "Buka modul"}
         <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </span>
     </Card>
@@ -81,6 +96,7 @@ export function MenuUtama({ namaLengkap, role, modules }: MenuUtamaProps) {
   );
   const all = [
     ...(isSsoAdminRole(role) ? [SSO_ADMIN_MODULE] : []),
+    ...(canAccessRoute(role, USERS_ADMIN_MODULE.url) ? [USERS_ADMIN_MODULE] : []),
     ...internalForRole,
     ...modules,
   ];
