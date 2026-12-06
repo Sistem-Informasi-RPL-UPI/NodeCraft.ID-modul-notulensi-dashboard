@@ -5,22 +5,28 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/layout";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, alertToast } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { useLogout } from "../hooks/use-auth";
 
 export function LogoutCard() {
   const router = useRouter();
   const { mutateAsync } = useLogout();
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     mutateAsync()
-      .catch(() => null)
-      .finally(() => {
-        if (active) {
-          setDone(true);
-        }
+      .then(() => {
+        if (!active) return;
+        setDone(true);
+        alertToast.success("Anda berhasil keluar.");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setFailed(true);
+        alertToast.error(getErrorMessage(err, "Gagal keluar. Silakan coba lagi."));
       });
     return () => {
       active = false;
@@ -40,10 +46,18 @@ export function LogoutCard() {
 
         <div className="space-y-1.5">
           <h1 className="font-heading text-h5 font-bold text-ink">
-            {done ? "Anda Telah Keluar" : "Mengakhiri Sesi..."}
+            {failed
+              ? "Gagal Keluar"
+              : done
+                ? "Anda Telah Keluar"
+                : "Mengakhiri Sesi..."}
           </h1>
           <p className="text-body-sm text-ink-muted">
-            Sesi login Anda pada Sistem Informasi RPL telah dihapus dengan aman.
+            {failed
+              ? "Sesi Anda masih aktif. Periksa koneksi lalu muat ulang halaman ini."
+              : done
+                ? "Sesi login Anda pada Sistem Informasi RPL telah dihapus dengan aman."
+                : "Mohon tunggu sebentar."}
           </p>
         </div>
 

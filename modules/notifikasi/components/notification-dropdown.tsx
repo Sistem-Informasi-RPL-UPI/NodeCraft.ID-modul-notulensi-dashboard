@@ -1,5 +1,7 @@
 "use client";
 
+import { alertToast } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
@@ -109,12 +111,21 @@ export function NotificationDropdown({
   }, [isOpen]);
 
   async function handleMarkAllRead() {
-    await markReadMutation.mutateAsync({ markAll: true });
+    try {
+      await markReadMutation.mutateAsync({ markAll: true });
+      alertToast.success("Semua notifikasi ditandai sudah dibaca.");
+    } catch (err) {
+      alertToast.error(getErrorMessage(err, "Gagal menandai notifikasi."));
+    }
   }
 
   async function handleItemClick(item: NotifikasiItem) {
-    if (!item.isRead) {
+    if (item.isRead || markReadMutation.isPending) return;
+    // Tanpa toast sukses: perubahan tampilan item sudah menjadi umpan baliknya.
+    try {
       await markReadMutation.mutateAsync({ notifikasiId: item.id });
+    } catch (err) {
+      alertToast.error(getErrorMessage(err, "Gagal menandai notifikasi."));
     }
   }
 
@@ -152,7 +163,7 @@ export function NotificationDropdown({
               onClick={handleMarkAllRead}
               className="text-caption font-semibold text-brand hover:underline disabled:opacity-50 cursor-pointer"
             >
-              Tandai dibaca
+              {markReadMutation.isPending ? "Memproses..." : "Tandai dibaca"}
             </button>
           </div>
 

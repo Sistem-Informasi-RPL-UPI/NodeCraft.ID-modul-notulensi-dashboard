@@ -3,9 +3,9 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Input } from "@/components/ui";
+import { Button, Input, alertToast } from "@/components/ui";
 import { INSTITUTION_NAME } from "@/lib/constants";
-import { AppError, formatZodError } from "@/lib/http";
+import { AppError, formatZodError, getErrorMessage } from "@/lib/http";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
 import { checkInputSecurity } from "@/lib/security-client";
 import { useLogin } from "../hooks/use-auth";
@@ -87,14 +87,12 @@ export function LoginForm({ targetModule }: LoginFormProps = {}) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
 
   const loginMutation = useLogin();
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFieldErrors({});
-    setFormError(null);
 
     if (!checkInputSecurity({ identifier, password })) {
       return;
@@ -103,11 +101,13 @@ export function LoginForm({ targetModule }: LoginFormProps = {}) {
     const parsed = loginSchema.safeParse({ identifier, password });
     if (!parsed.success) {
       setFieldErrors(formatZodError(parsed.error));
+      alertToast.error("Periksa kembali isian yang ditandai.");
       return;
     }
 
     try {
       const response = await loginMutation.mutateAsync(parsed.data);
+      alertToast.success("Berhasil masuk.");
       const target = getSafeRedirectPath(nextUrl, response.redirectTo);
       if (target.startsWith("/api/")) {
         // Alur SSO (/api/sso/authorize) harus navigasi penuh karena berujung
@@ -118,14 +118,8 @@ export function LoginForm({ targetModule }: LoginFormProps = {}) {
       router.push(target);
       router.refresh();
     } catch (err) {
-      if (err instanceof AppError) {
-        if (err.fields) {
-          setFieldErrors(err.fields);
-        }
-        setFormError(err.message);
-      } else {
-        setFormError("Gagal masuk ke sistem. Silakan coba lagi.");
-      }
+      if (err instanceof AppError && err.fields) setFieldErrors(err.fields);
+      alertToast.error(getErrorMessage(err, "Gagal masuk ke sistem. Silakan coba lagi."));
     }
   }
 
@@ -133,7 +127,6 @@ export function LoginForm({ targetModule }: LoginFormProps = {}) {
     setIdentifier(account.email);
     setPassword(DEMO_PASSWORD);
     setFieldErrors({});
-    setFormError(null);
   }
 
   return (
@@ -182,11 +175,6 @@ export function LoginForm({ targetModule }: LoginFormProps = {}) {
               </div>
             )}
 
-            {formError && (
-              <Alert status="error" className="mb-4">
-                {formError}
-              </Alert>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <Input
