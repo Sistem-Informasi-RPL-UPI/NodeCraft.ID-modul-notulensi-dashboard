@@ -2,14 +2,8 @@
 
 import { Calendar, Check } from "lucide-react";
 import { useState } from "react";
-import {
-  Alert,
-  BareInput,
-  Button,
-  Input,
-  ModalForm,
-  StatusChip,
-} from "@/components/ui";
+import { BareInput, Button, Input, ModalForm, StatusChip, alertToast } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import type { RapatItem } from "@/modules/rapat";
@@ -48,7 +42,6 @@ export function IsiPresensiModal({
     useState<MetodePresensiType>("Kode");
   const [digits, setDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [keteranganAbsen, setKeteranganAbsen] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successResult, setSuccessResult] =
     useState<PresensiSubmissionResult | null>(null);
 
@@ -65,7 +58,6 @@ export function IsiPresensiModal({
 
   async function handleConfirm() {
     if (!rapat) return;
-    setErrorMessage(null);
 
     const effectiveMetode: MetodePresensiType =
       statusKehadiran === "Hadir" ? metodePresensi : "Manual";
@@ -85,7 +77,7 @@ export function IsiPresensiModal({
     const parsed = submitPresensiSchema.safeParse(safeData);
 
     if (!parsed.success) {
-      setErrorMessage(
+      alertToast.error(
         parsed.error.issues[0]?.message ?? "Data presensi tidak valid.",
       );
       return;
@@ -94,9 +86,10 @@ export function IsiPresensiModal({
     try {
       const res = await submitMutation.mutateAsync(parsed.data);
       setSuccessResult(res.data);
+      alertToast.success("Kehadiran Anda berhasil dicatat.");
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Gagal menyimpan presensi.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan presensi."),
       );
     }
   }
@@ -306,7 +299,6 @@ export function IsiPresensiModal({
           placeholder="Tambahkan catatan kehadiran..."
         />
 
-        {errorMessage && <Alert status="error">{errorMessage}</Alert>}
       </div>
     </ModalForm>
   );

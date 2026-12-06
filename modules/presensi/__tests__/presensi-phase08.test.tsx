@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { AlertToastProvider } from "@/components/ui";
 import { AppError } from "@/lib/http";
 import type { RapatItem } from "@/modules/rapat";
 import * as presensiApi from "../api";
@@ -197,6 +198,7 @@ describe("Phase 08 — Presensi Rapat & Daftar Hadir", () => {
 
       render(
         <QueryClientProvider client={queryClient}>
+          <AlertToastProvider />
           <IsiPresensiModal
             isOpen={true}
             onClose={() => {}}

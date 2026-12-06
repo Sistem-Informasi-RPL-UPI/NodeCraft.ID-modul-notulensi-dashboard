@@ -4,15 +4,8 @@ import { Download, FileCheck2, FileEdit, Upload } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isPrivilegedRole, type UserRole } from "@/config/roles";
-import {
-  Button,
-  Card,
-  ErrorState,
-  Skeleton,
-  StatusChip,
-  TablePagination,
-  usePagination,
-} from "@/components/ui";
+import { Button, Card, ErrorState, Skeleton, StatusChip, TablePagination, usePagination } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { cn, getInitials } from "@/lib/utils";
 import {
   type StatusKehadiranType,
@@ -88,9 +81,7 @@ export function DaftarHadirView({
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Daftar hadir rapat tidak ditemukan."
+          getErrorMessage(error, "Daftar hadir rapat tidak ditemukan.")
         }
         onRetry={() => refetch()}
       />

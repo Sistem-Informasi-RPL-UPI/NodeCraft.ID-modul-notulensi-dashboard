@@ -4,15 +4,8 @@ import { ChevronLeft, Download, Image as ImageIcon, Pencil, ZoomIn } from "lucid
 import Link from "next/link";
 import { useState } from "react";
 import { isPrivilegedRole, type UserRole } from "@/config/roles";
-import {
-  Button,
-  Card,
-  ErrorState,
-  ModalForm,
-  Skeleton,
-  StatusChip,
-  UangBadge,
-} from "@/components/ui";
+import { Button, Card, ErrorState, ModalForm, Skeleton, StatusChip, UangBadge } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { stripRichHtmlToPlainText } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 import { UploadDokumentasiModal } from "@/modules/dokumentasi";
@@ -93,9 +86,7 @@ export function ArsipRapatDetailView({
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Detail arsip rapat tidak ditemukan."
+          getErrorMessage(error, "Detail arsip rapat tidak ditemukan.")
         }
         onRetry={() => refetch()}
       />

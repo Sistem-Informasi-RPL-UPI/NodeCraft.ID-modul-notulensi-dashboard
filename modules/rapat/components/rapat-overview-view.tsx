@@ -14,15 +14,8 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isPrivilegedRole, type UserRole } from "@/config/roles";
-import {
-  Button,
-  Card,
-  ErrorState,
-  Skeleton,
-  StatCard,
-  StatusChip,
-  UangBadge,
-} from "@/components/ui";
+import { Button, Card, ErrorState, Skeleton, StatCard, StatusChip, UangBadge } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { useRapatList } from "../hooks/use-rapat";
 import type { RapatItem } from "../types";
@@ -105,9 +98,7 @@ export function RapatOverviewView({
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Gagal memuat daftar jadwal dan agenda rapat."
+          getErrorMessage(error, "Gagal memuat daftar jadwal dan agenda rapat.")
         }
         onRetry={() => refetch()}
       />

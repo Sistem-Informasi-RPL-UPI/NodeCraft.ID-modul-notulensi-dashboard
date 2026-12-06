@@ -2,7 +2,8 @@
 
 import { Check, FileCheck2, Plus, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
-import { Alert, alertToast, BareInput, Button, ModalForm, Select } from "@/components/ui";
+import { alertToast, BareInput, Button, ModalForm, Select } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import type { PesertaTambahanItem, RapatItem, StatusKehadiranType } from "@/modules/rapat";
 import { uploadDaftarHadirFileApi } from "../api";
 import { useSaveDaftarHadirBukti } from "../hooks/use-presensi";
@@ -55,7 +56,6 @@ export function UploadDaftarHadirModal({
   const [pesertaTambahan, setPesertaTambahan] = useState<PesertaTambahanItem[]>(
     () => rapat?.pesertaTambahan ?? [],
   );
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isOpen || !rapat) return null;
 
@@ -63,17 +63,15 @@ export function UploadDaftarHadirModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setErrorMessage(null);
     setIsUploading(true);
     try {
       const uploaded = await uploadDaftarHadirFileApi(file);
+      alertToast.success(`Berkas "${uploaded.fileName}" berhasil diunggah.`);
       setFileDaftarHadir(uploaded.path);
       setUploadedFileName(uploaded.fileName);
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Gagal mengunggah berkas daftar hadir bertanda tangan.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengunggah berkas daftar hadir bertanda tangan."),
       );
     } finally {
       setIsUploading(false);
@@ -112,7 +110,6 @@ export function UploadDaftarHadirModal({
   }
 
   async function handleSave() {
-    setErrorMessage(null);
 
     const cleanedTambahan = pesertaTambahan
       .map((item) => ({
@@ -137,10 +134,8 @@ export function UploadDaftarHadirModal({
       );
       onClose();
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Gagal menyimpan bukti daftar hadir.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan bukti daftar hadir."),
       );
     }
   }
@@ -369,7 +364,6 @@ export function UploadDaftarHadirModal({
           )}
         </div>
 
-        {errorMessage && <Alert status="error">{errorMessage}</Alert>}
       </div>
     </ModalForm>
   );

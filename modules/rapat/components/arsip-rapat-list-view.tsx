@@ -3,15 +3,8 @@
 import { Calendar, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  BareInput,
-  Card,
-  ErrorState,
-  Select,
-  Skeleton,
-  StatusChip,
-  UangBadge,
-} from "@/components/ui";
+import { BareInput, Card, ErrorState, Select, Skeleton, StatusChip, UangBadge } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { useDebounce } from "@/lib/use-debounce";
 import { cn } from "@/lib/utils";
 import { useRapatList } from "../hooks/use-rapat";
@@ -83,9 +76,7 @@ export function ArsipRapatListView() {
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Gagal memuat daftar arsip rapat."
+          getErrorMessage(error, "Gagal memuat daftar arsip rapat.")
         }
         onRetry={() => refetch()}
       />

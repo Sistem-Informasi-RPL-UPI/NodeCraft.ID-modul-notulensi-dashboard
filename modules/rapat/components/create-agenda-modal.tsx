@@ -2,16 +2,8 @@
 
 import { Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  alertToast,
-  Button,
-  DatePicker,
-  Input,
-  ModalForm,
-  Select,
-  TextArea,
-} from "@/components/ui";
+import { alertToast, Button, DatePicker, Input, ModalForm, Select, TextArea } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { cn, getInitials } from "@/lib/utils";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import { uploadUndanganFileApi } from "../api";
@@ -96,7 +88,6 @@ export function CreateAgendaModal({
     () => editingRapat?.isReminderActive ?? true,
   );
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -119,7 +110,6 @@ export function CreateAgendaModal({
       setFileUndangan(editingRapat?.fileUndangan ?? "");
       setUploadedFileName(editingRapat?.fileUndangan?.split("/").pop() ?? "");
       setIsReminderActive(editingRapat?.isReminderActive ?? true);
-      setErrorMessage(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, editingRapat, kaprodiId]);
@@ -151,25 +141,23 @@ export function CreateAgendaModal({
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setErrorMessage(null);
     setIsUploading(true);
     try {
       const uploaded = await uploadUndanganFileApi(file);
+      alertToast.success(`Surat undangan "${uploaded.fileName}" berhasil diunggah.`);
       setFileUndangan(uploaded.path);
       setUploadedFileName(uploaded.fileName);
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Gagal mengunggah berkas surat undangan.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengunggah berkas surat undangan."),
       );
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
   }
 
   async function handleSubmit() {
-    setErrorMessage(null);
 
     const sanitized = validateAndSanitizeForm({
       judulRapat,
@@ -194,7 +182,7 @@ export function CreateAgendaModal({
     const parsed = createAgendaRapatSchema.safeParse(sanitized);
 
     if (!parsed.success) {
-      setErrorMessage(
+      alertToast.error(
         parsed.error.issues[0]?.message ?? "Data agenda rapat belum lengkap.",
       );
       return;
@@ -215,8 +203,8 @@ export function CreateAgendaModal({
       setPreviewOpen(false);
       onClose();
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Gagal menyimpan agenda rapat.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan agenda rapat."),
       );
     }
   }
@@ -249,6 +237,7 @@ export function CreateAgendaModal({
               size="md"
               fullWidth
               isLoading={isSubmitting}
+              disabled={isUploading}
               onClick={() => void handleSubmit()}
             >
               {isEditing ? "Simpan Perubahan" : "Simpan & Kirim Undangan"}
@@ -573,7 +562,6 @@ export function CreateAgendaModal({
             />
           </div>
 
-          {errorMessage && <Alert status="error">{errorMessage}</Alert>}
         </div>
       </ModalForm>
 

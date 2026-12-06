@@ -2,7 +2,8 @@
 
 import { Check, Image as ImageIcon, RefreshCw, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { Alert, alertToast, BareInput, Button, ModalForm } from "@/components/ui";
+import { alertToast, BareInput, Button, ModalForm } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import type { RapatItem } from "@/modules/rapat";
 import { uploadDokumentasiPhotoFileApi } from "../api";
@@ -64,7 +65,6 @@ export function UploadDokumentasiModal({
   );
   const [imgBroken, setImgBroken] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isOpen || !rapat) return null;
 
@@ -72,11 +72,11 @@ export function UploadDokumentasiModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setErrorMessage(null);
     setImgBroken(false);
     setIsUploading(true);
     try {
       const uploaded = await uploadDokumentasiPhotoFileApi(file);
+      alertToast.success(`Foto "${uploaded.fileName}" berhasil diunggah.`);
       const sizeMb = (uploaded.size / (1024 * 1024))
         .toFixed(1)
         .replace(".", ",");
@@ -90,10 +90,8 @@ export function UploadDokumentasiModal({
         isExisting: false,
       }));
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Gagal mengunggah foto dokumentasi.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengunggah foto dokumentasi."),
       );
     } finally {
       setIsUploading(false);
@@ -104,10 +102,9 @@ export function UploadDokumentasiModal({
   }
 
   async function handleSave() {
-    setErrorMessage(null);
 
     if (!photo) {
-      setErrorMessage("Minimal 1 foto dokumentasi harus dipilih.");
+      alertToast.error("Minimal 1 foto dokumentasi harus dipilih.");
       return;
     }
 
@@ -127,7 +124,7 @@ export function UploadDokumentasiModal({
     const parsed = saveDokumentasiSchema.safeParse(safePayload);
 
     if (!parsed.success) {
-      setErrorMessage(
+      alertToast.error(
         parsed.error.issues[0]?.message ??
           "Minimal 1 foto dokumentasi harus dipilih.",
       );
@@ -143,10 +140,8 @@ export function UploadDokumentasiModal({
       );
       onClose();
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Gagal menyimpan foto dokumentasi ke arsip.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan foto dokumentasi ke arsip."),
       );
     }
   }
@@ -315,7 +310,6 @@ export function UploadDokumentasiModal({
           )}
         </div>
 
-        {errorMessage && <Alert status="error">{errorMessage}</Alert>}
       </div>
     </ModalForm>
   );

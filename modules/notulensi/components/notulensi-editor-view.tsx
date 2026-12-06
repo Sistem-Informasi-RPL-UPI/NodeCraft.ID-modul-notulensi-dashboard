@@ -2,16 +2,8 @@
 
 import { Download, Eye } from "lucide-react";
 import { useState } from "react";
-import {
-  Alert,
-  Button,
-  Card,
-  ErrorState,
-  RichTextEditor,
-  Skeleton,
-  StatusChip,
-  TextAreaSkeleton,
-} from "@/components/ui";
+import { Alert, Button, Card, ErrorState, RichTextEditor, Skeleton, StatusChip, TextAreaSkeleton, alertToast } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import {
   hasDangerousRichText,
   sanitizeRichHtml,
@@ -68,8 +60,6 @@ function NotulensiEditorForm({
   const [tindakLanjut, setTindakLanjut] = useState(
     () => rapat.notulensi?.tindakLanjut ?? "",
   );
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const currentStatus: StatusNotulensiType =
@@ -79,12 +69,10 @@ function NotulensiEditorForm({
   const canEdit = isNotulis && !isFinal;
 
   async function handleSave(statusNotulensi: StatusNotulensiType) {
-    setErrorMessage(null);
-    setFeedbackMessage(null);
 
     const richFields = [agendaPembahasan, halDibahas, keputusan, tindakLanjut];
     if (richFields.some((val) => hasDangerousRichText(val))) {
-      setErrorMessage(
+      alertToast.error(
         "Isian notulensi mengandung markup atau skrip yang tidak diperbolehkan.",
       );
       return;
@@ -104,7 +92,7 @@ function NotulensiEditorForm({
     });
 
     if (!parsed.success) {
-      setErrorMessage(
+      alertToast.error(
         parsed.error.issues[0]?.message ?? "Isian notulensi belum lengkap.",
       );
       return;
@@ -112,14 +100,14 @@ function NotulensiEditorForm({
 
     try {
       await saveMutation.mutateAsync(parsed.data);
-      setFeedbackMessage(
+      alertToast.success(
         statusNotulensi === "Final"
           ? "Notulensi berhasil difinalisasi dan disimpan ke Arsip Rapat."
           : "Draf notulensi berhasil disimpan.",
       );
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Gagal menyimpan notulensi.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan notulensi."),
       );
     }
   }
@@ -304,12 +292,6 @@ function NotulensiEditorForm({
             </Alert>
           )}
 
-          {errorMessage && <Alert status="error">{errorMessage}</Alert>}
-          {feedbackMessage && (
-            <Alert status="success" role="status">
-              {feedbackMessage}
-            </Alert>
-          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Button
@@ -533,9 +515,7 @@ export function NotulensiEditorView({
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Data notulensi rapat tidak ditemukan."
+          getErrorMessage(error, "Data notulensi rapat tidak ditemukan.")
         }
         onRetry={() => refetch()}
       />
