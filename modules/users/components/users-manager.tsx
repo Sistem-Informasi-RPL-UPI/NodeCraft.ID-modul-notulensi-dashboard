@@ -309,7 +309,7 @@ export function UsersManager({
         title={modalMode === "create" ? "User Baru" : "Edit User"}
         size="lg"
         footer={
-          <>
+          <div className="flex items-center justify-end gap-3">
             <Button
               variant="ghost"
               onClick={() => setModalMode(null)}
@@ -325,7 +325,7 @@ export function UsersManager({
             >
               Simpan
             </Button>
-          </>
+          </div>
         }
       >
         <form
