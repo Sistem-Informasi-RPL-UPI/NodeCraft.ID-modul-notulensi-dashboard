@@ -10,15 +10,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import {
-  Alert,
-  alertToast,
-  Button,
-  ModalForm,
-  StatusChip,
-  TextArea,
-} from "@/components/ui";
-import { AppError } from "@/lib/http";
+import { Alert, alertToast, Button, ModalForm, StatusChip, TextArea } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { useVerifyBuktiItem } from "../hooks/use-tickets";
 import {
@@ -85,7 +78,6 @@ export function BuktiItemList({
 
   const [rejectingUrutan, setRejectingUrutan] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState("");
-  const [rejectError, setRejectError] = useState<string | null>(null);
   const [previewFile, setPreviewFile] = useState<{
     urutan: number;
     url: string;
@@ -153,17 +145,14 @@ export function BuktiItemList({
       alertToast.success(`Bukti #${urutanSubmisi} berhasil disetujui.`);
     } catch (err) {
       const msg =
-        err instanceof AppError
-          ? err.message
-          : `Gagal menyetujui Bukti #${urutanSubmisi}.`;
+        getErrorMessage(err, `Gagal menyetujui Bukti #${urutanSubmisi}.`);
       alertToast.error(msg);
     }
   }
 
   async function handleRejectItem(urutanSubmisi: number) {
-    setRejectError(null);
     if (rejectReason.trim().length < 5) {
-      setRejectError("Catatan revisi minimal 5 karakter.");
+      alertToast.error("Catatan revisi minimal 5 karakter.");
       return;
     }
 
@@ -180,10 +169,8 @@ export function BuktiItemList({
       );
     } catch (err) {
       const msg =
-        err instanceof AppError
-          ? err.message
-          : `Gagal menolak Bukti #${urutanSubmisi}.`;
-      setRejectError(msg);
+        getErrorMessage(err, `Gagal menolak Bukti #${urutanSubmisi}.`);
+      alertToast.error(msg);
     }
   }
 
@@ -326,7 +313,6 @@ export function BuktiItemList({
                           <XCircle className="h-3.5 w-3.5 text-danger-ink" />
                         }
                         onClick={() => {
-                          setRejectError(null);
                           if (isRejectBoxOpen) {
                             setRejectingUrutan(null);
                           } else {
@@ -434,7 +420,6 @@ export function BuktiItemList({
                 {/* Form Penolakan Inline untuk Kaprodi */}
                 {mode === "kaprodi" && isRejectBoxOpen && (
                   <div className="space-y-2.5 rounded-xl border border-danger-ink/25 bg-card p-3">
-                    {rejectError && <Alert status="error">{rejectError}</Alert>}
                     <TextArea
                       id={`reject-reason-${group.urutanSubmisi}`}
                       label={`Alasan penolakan Bukti #${group.urutanSubmisi}`}
@@ -451,7 +436,6 @@ export function BuktiItemList({
                         onClick={() => {
                           setRejectingUrutan(null);
                           setRejectReason("");
-                          setRejectError(null);
                         }}
                       >
                         Batal

@@ -2,17 +2,8 @@
 
 import { Sparkles, UploadCloud, X } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import {
-  Alert,
-  alertToast,
-  BareInput,
-  Button,
-  DatePicker,
-  ModalForm,
-  Select,
-  TextArea,
-} from "@/components/ui";
-import { AppError, formatZodError } from "@/lib/http";
+import { alertToast, BareInput, Button, DatePicker, ModalForm, Select, TextArea } from "@/components/ui";
+import { AppError, formatZodError, getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import { cn, getInitials } from "@/lib/utils";
 import {
@@ -79,7 +70,6 @@ export function CreateTicketModal({
   const suratInputRef = useRef<HTMLInputElement | null>(null);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
 
   const selectedTarget = targets.find((t) => t.id === targetId);
   const satuanLabel = selectedTarget?.satuan ?? "item";
@@ -156,16 +146,14 @@ export function CreateTicketModal({
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingSurat(true);
-    setFormError(null);
     try {
       const uploaded = await uploadSuratTugasFileApi(file);
+      alertToast.success(`Surat penugasan "${uploaded.fileName}" berhasil diunggah.`);
       setFileSuratTugas(uploaded.path);
       setSuratTugasFileName(uploaded.fileName);
     } catch (err) {
-      setFormError(
-        err instanceof AppError
-          ? err.message
-          : "Gagal mengunggah berkas surat penugasan.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengunggah berkas surat penugasan."),
       );
     } finally {
       setIsUploadingSurat(false);
@@ -176,12 +164,12 @@ export function CreateTicketModal({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFieldErrors({});
-    setFormError(null);
 
     if (rows.length === 0) {
       setFieldErrors({
         assignments: "Pilih minimal 1 dosen untuk diberi penugasan.",
       });
+      alertToast.error("Pilih minimal 1 dosen untuk diberi penugasan.");
       return;
     }
 
@@ -208,6 +196,7 @@ export function CreateTicketModal({
         });
         if (!parsed.success) {
           setFieldErrors(formatZodError(parsed.error));
+          alertToast.error("Periksa kembali isian yang ditandai.");
           return;
         }
         await createSingleMutation.mutateAsync(parsed.data);
@@ -225,7 +214,7 @@ export function CreateTicketModal({
         if (!parsed.success) {
           const errs = formatZodError(parsed.error);
           setFieldErrors(errs);
-          setFormError(
+          alertToast.error(
             parsed.error.issues[0]?.message ??
               "Pastikan kuantitas setiap dosen minimal 1.",
           );
@@ -238,12 +227,8 @@ export function CreateTicketModal({
       }
       onClose();
     } catch (err) {
-      if (err instanceof AppError) {
-        if (err.fields) setFieldErrors(err.fields);
-        setFormError(err.message);
-      } else {
-        setFormError("Gagal membuat tiket penugasan.");
-      }
+      if (err instanceof AppError && err.fields) setFieldErrors(err.fields);
+      alertToast.error(getErrorMessage(err, "Gagal membuat tiket penugasan."));
     }
   }
 
@@ -273,6 +258,7 @@ export function CreateTicketModal({
             size="lg"
             fullWidth
             isLoading={isSubmitting}
+            disabled={isUploadingSurat}
           >
             {rows.length > 1
               ? `Buat ${rows.length} Tiket & Kirim`
@@ -282,7 +268,6 @@ export function CreateTicketModal({
       }
     >
       <form id="create-ticket-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {formError && <Alert status="error">{formError}</Alert>}
 
         <Select
           id="penugasan-target"

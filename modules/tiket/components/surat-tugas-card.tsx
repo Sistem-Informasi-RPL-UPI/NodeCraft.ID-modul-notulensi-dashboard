@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import { alertToast, Button, ModalForm, StatusChip } from "@/components/ui";
-import { AppError } from "@/lib/http";
+import { getErrorMessage } from "@/lib/http";
 import { uploadSuratTugasFileApi } from "../api";
 import { useUpdateSuratTugas } from "../hooks/use-tickets";
 
@@ -59,9 +59,7 @@ export function SuratTugasCard({
       alertToast.success(`Surat penugasan "${uploaded.fileName}" berhasil diunggah.`);
     } catch (err) {
       const msg =
-        err instanceof AppError
-          ? err.message
-          : "Gagal mengunggah surat penugasan.";
+        getErrorMessage(err, "Gagal mengunggah surat penugasan.");
       alertToast.error(msg);
     } finally {
       setIsUploading(false);
@@ -75,9 +73,7 @@ export function SuratTugasCard({
       alertToast.success("Lampiran surat penugasan berhasil dihapus.");
     } catch (err) {
       const msg =
-        err instanceof AppError
-          ? err.message
-          : "Gagal menghapus lampiran surat penugasan.";
+        getErrorMessage(err, "Gagal menghapus lampiran surat penugasan.");
       alertToast.error(msg);
     }
   }

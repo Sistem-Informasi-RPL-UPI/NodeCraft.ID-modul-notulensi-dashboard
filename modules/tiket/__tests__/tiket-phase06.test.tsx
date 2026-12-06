@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { AlertToastProvider } from "@/components/ui";
 import { AppError } from "@/lib/http";
 import * as tiketApi from "../api";
 import { KaprodiTicketDetail } from "../components/kaprodi-ticket-detail";
@@ -219,6 +220,7 @@ describe("Phase 06 — Verifikasi Tiket oleh Kaprodi", () => {
 
       render(
         <QueryClientProvider client={queryClient}>
+          <AlertToastProvider />
           <KaprodiTicketDetail
             ticketId="tiket-014"
             userFullName="Dr. Iqbal Al-Farisi, M.Kom."

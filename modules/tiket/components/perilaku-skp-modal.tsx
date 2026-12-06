@@ -1,15 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  Alert,
-  alertToast,
-  Button,
-  ModalForm,
-  Select,
-  TextArea,
-} from "@/components/ui";
-import { AppError } from "@/lib/http";
+import { alertToast, Button, ModalForm, Select, TextArea } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import {
   BERAKHLAK_PERILAKU_ITEMS,
@@ -77,7 +70,6 @@ export function PerilakuSkpModal({
     createInitialItems(initialRecord),
   );
   const [itemErrors, setItemErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
 
   function updateItem(
     key: PerilakuKerjaAspectKey,
@@ -98,7 +90,6 @@ export function PerilakuSkpModal({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setItemErrors({});
-    setFormError(null);
 
     const sanitized = validateAndSanitizeForm({
       dosenId,
@@ -118,7 +109,7 @@ export function PerilakuSkpModal({
         }
       }
       setItemErrors(nextErrors);
-      setFormError(
+      alertToast.error(
         "Lengkapi 7 poin umpan balik berkelanjutan dan penilaian perilaku kerja (minimal 5 karakter per poin).",
       );
       return;
@@ -132,10 +123,8 @@ export function PerilakuSkpModal({
       onClose();
       onSaved?.();
     } catch (err) {
-      setFormError(
-        err instanceof AppError
-          ? err.message
-          : "Gagal menyimpan penilaian perilaku kerja SKP.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan penilaian perilaku kerja SKP."),
       );
     }
   }
@@ -185,7 +174,6 @@ export function PerilakuSkpModal({
           tersimpan per dosen per tahun dan dapat diubah kembali kapan saja.
         </p>
 
-        {formError && <Alert status="error">{formError}</Alert>}
 
         <div className="space-y-4">
           {BERAKHLAK_PERILAKU_ITEMS.map((aspect, idx) => {

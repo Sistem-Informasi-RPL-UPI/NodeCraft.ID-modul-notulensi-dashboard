@@ -2,16 +2,8 @@
 
 import { Award } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import {
-  Alert,
-  alertToast,
-  Button,
-  Card,
-  Input,
-  Select,
-  TextArea,
-} from "@/components/ui";
-import { AppError, formatZodError } from "@/lib/http";
+import { alertToast, Button, Card, Input, Select, TextArea } from "@/components/ui";
+import { formatZodError, getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import { cn } from "@/lib/utils";
 import { useEvaluateTicket } from "../hooks/use-tickets";
@@ -69,8 +61,6 @@ export function EvaluasiSkpCard({
     () => ticket.umpanBalikKaprodi ?? "",
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const numericRealisasi = Number.isFinite(Number(realisasi))
     ? Math.max(0, Math.trunc(Number(realisasi)))
@@ -88,8 +78,6 @@ export function EvaluasiSkpCard({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFieldErrors({});
-    setErrorMessage(null);
-    setSuccessMessage(null);
 
     const sanitized = validateAndSanitizeForm({
       realisasiKuantitas: Number(realisasi),
@@ -103,20 +91,18 @@ export function EvaluasiSkpCard({
     const parsed = evaluateTiketSchema.safeParse(sanitized);
     if (!parsed.success) {
       setFieldErrors(formatZodError(parsed.error));
+      alertToast.error("Periksa kembali isian yang ditandai.");
       return;
     }
 
     try {
       await evaluateMutation.mutateAsync(parsed.data);
-      setSuccessMessage(
+      alertToast.success(
         `Evaluasi SKP tersimpan: ${numericRealisasi}/${ticket.kuantitasDitugaskan} (${effectiveMeta.label}).`,
       );
-      alertToast.success("Evaluasi akhir tahun SKP berhasil disimpan.");
     } catch (err) {
-      setErrorMessage(
-        err instanceof AppError
-          ? err.message
-          : "Gagal menyimpan evaluasi akhir tahun SKP.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal menyimpan evaluasi akhir tahun SKP."),
       );
     }
   }
@@ -246,12 +232,6 @@ export function EvaluasiSkpCard({
             error={fieldErrors.umpanBalikKaprodi}
           />
 
-          {errorMessage && <Alert status="error">{errorMessage}</Alert>}
-          {successMessage && (
-            <Alert status="success" role="status">
-              {successMessage}
-            </Alert>
-          )}
 
           <Button
             type="submit"

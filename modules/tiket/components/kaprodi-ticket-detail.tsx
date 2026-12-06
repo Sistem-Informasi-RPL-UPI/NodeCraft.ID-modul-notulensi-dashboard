@@ -2,15 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  Alert,
-  Button,
-  Card,
-  ErrorState,
-  Skeleton,
-  StatusChip,
-  TextArea,
-} from "@/components/ui";
+import { Button, Card, ErrorState, Skeleton, StatusChip, TextArea, alertToast } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { cn, getInitials } from "@/lib/utils";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import { useTicketDetail, useVerifyTicket } from "../hooks/use-tickets";
@@ -44,8 +37,6 @@ export function KaprodiTicketDetail({
   const verifyMutation = useVerifyTicket(ticketId);
 
   const [catatanKaprodi, setCatatanKaprodi] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -60,9 +51,7 @@ export function KaprodiTicketDetail({
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Detail tiket penugasan tidak ditemukan."
+          getErrorMessage(error, "Detail tiket penugasan tidak ditemukan.")
         }
         onRetry={() => refetch()}
       />
@@ -86,8 +75,6 @@ export function KaprodiTicketDetail({
     : ticket.progresSubmisiCount >= ticket.kuantitasDitugaskan;
 
   async function handleVerify(decision: "approve" | "reject") {
-    setValidationError(null);
-    setFeedbackMessage(null);
 
     const sanitized = validateAndSanitizeForm({
       decision,
@@ -101,7 +88,7 @@ export function KaprodiTicketDetail({
 
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
-      setValidationError(
+      alertToast.error(
         firstIssue?.message ?? "Input verifikasi tidak valid.",
       );
       return;
@@ -109,14 +96,14 @@ export function KaprodiTicketDetail({
 
     try {
       await verifyMutation.mutateAsync(parsed.data);
-      setFeedbackMessage(
+      alertToast.success(
         decision === "approve"
           ? "Tiket berhasil disetujui dan ditandai Tercapai."
           : "Tiket ditolak dan dikembalikan ke dosen untuk revisi.",
       );
     } catch (err) {
-      setValidationError(
-        err instanceof Error ? err.message : "Gagal memverifikasi tiket.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal memverifikasi tiket."),
       );
     }
   }
@@ -286,14 +273,6 @@ export function KaprodiTicketDetail({
                 onChange={(e) => setCatatanKaprodi(e.target.value)}
                 disabled={!canVerify || verifyMutation.isPending}
               />
-              {validationError && (
-                <Alert status="error">{validationError}</Alert>
-              )}
-              {feedbackMessage && (
-                <Alert status="success" role="status">
-                  {feedbackMessage}
-                </Alert>
-              )}
             </div>
 
             {canVerify && !isQuotaReached && (

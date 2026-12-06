@@ -4,16 +4,8 @@ import { FileDown, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/layout";
-import {
-  BareInput,
-  Button,
-  Card,
-  ErrorState,
-  Select,
-  Skeleton,
-  TablePagination,
-  usePagination,
-} from "@/components/ui";
+import { BareInput, Button, Card, ErrorState, Select, Skeleton, TablePagination, usePagination } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { useDebounce } from "@/lib/use-debounce";
 import { cn, getInitials } from "@/lib/utils";
 import { useTargets } from "@/modules/target";
@@ -297,9 +289,7 @@ export function KaprodiTicketList({ userFullName }: KaprodiTicketListProps) {
         ) : isError ? (
           <ErrorState
             message={
-              error instanceof Error
-                ? error.message
-                : "Gagal memuat daftar tiket penugasan."
+              getErrorMessage(error, "Gagal memuat daftar tiket penugasan.")
             }
             onRetry={() => refetch()}
           />

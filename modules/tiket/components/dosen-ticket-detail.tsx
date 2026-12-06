@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Card, ErrorState, Skeleton, StatusChip } from "@/components/ui";
+import { Button, Card, ErrorState, Skeleton, StatusChip, alertToast } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { getInitials } from "@/lib/utils";
 import { useSubmitBukti, useTicketDetail } from "../hooks/use-tickets";
 import { formatTargetQuantity, isAccumulativeSatuan } from "../satuan";
@@ -56,9 +57,7 @@ export function DosenTicketDetail({
     return (
       <ErrorState
         message={
-          error instanceof Error
-            ? error.message
-            : "Detail tiket penugasan tidak ditemukan."
+          getErrorMessage(error, "Detail tiket penugasan tidak ditemukan.")
         }
         onRetry={() => refetch()}
       />
@@ -81,14 +80,23 @@ export function DosenTicketDetail({
       setUploadModalOpen(true);
       return;
     }
-    await submitMutation.mutateAsync({
-      action,
-      submissions: ticket.isianBukti.map((ib) => ({
-        formatBuktiId: ib.formatBuktiId,
-        urutanSubmisi: ib.urutanSubmisi,
-        nilaiIsian: ib.nilaiIsian,
-      })),
-    });
+    try {
+      await submitMutation.mutateAsync({
+        action,
+        submissions: ticket.isianBukti.map((ib) => ({
+          formatBuktiId: ib.formatBuktiId,
+          urutanSubmisi: ib.urutanSubmisi,
+          nilaiIsian: ib.nilaiIsian,
+        })),
+      });
+      alertToast.success(
+        action === "submit"
+          ? "Bukti berhasil dikirim untuk verifikasi Kaprodi."
+          : "Draf bukti berhasil disimpan.",
+      );
+    } catch (err) {
+      alertToast.error(getErrorMessage(err, "Gagal menyimpan bukti kegiatan."));
+    }
   }
 
   return (

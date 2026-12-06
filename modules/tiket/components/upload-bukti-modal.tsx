@@ -2,18 +2,8 @@
 
 import { Lock, UploadCloud } from "lucide-react";
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import {
-  Alert,
-  alertToast,
-  Button,
-  DatePicker,
-  DatePickerSkeleton,
-  Input,
-  InputSkeleton,
-  ModalForm,
-  StatusChip,
-} from "@/components/ui";
-import { AppError } from "@/lib/http";
+import { Alert, alertToast, Button, DatePicker, DatePickerSkeleton, Input, InputSkeleton, ModalForm, StatusChip } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import { cn } from "@/lib/utils";
 import { uploadBuktiFileApi } from "../api";
@@ -112,7 +102,6 @@ export function UploadBuktiModal({
   });
 
   const [isUploadingFile, setIsUploadingFile] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
 
   function getValue(formatBuktiId: string): string {
     return slotValues[formatBuktiId] ?? "";
@@ -130,9 +119,9 @@ export function UploadBuktiModal({
     if (!file) return;
 
     setIsUploadingFile(true);
-    setFormError(null);
     try {
       const uploaded = await uploadBuktiFileApi(file);
+      alertToast.success(`Berkas "${uploaded.fileName}" berhasil diunggah.`);
       const sizeKb = Math.max(1, Math.round(uploaded.size / 1024));
       setUploadedFileName(`${uploaded.fileName} · ${sizeKb} KB`);
 
@@ -141,8 +130,8 @@ export function UploadBuktiModal({
         setValue(fileFormat.id, uploaded.path);
       }
     } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : "Gagal mengunggah berkas bukti.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengunggah berkas bukti."),
       );
     } finally {
       setIsUploadingFile(false);
@@ -151,7 +140,6 @@ export function UploadBuktiModal({
   }
 
   async function handleAction(action: "draft" | "submit") {
-    setFormError(null);
 
     if (isApproved) {
       onClose();
@@ -183,7 +171,7 @@ export function UploadBuktiModal({
           nilaiIsian: raw,
         });
       } else if (action === "submit" && fb.statusIsian === "Wajib") {
-        setFormError(
+        alertToast.error(
           `Isian wajib "${fb.namaField}" pada Bukti #${targetUrutan} belum diisi.`,
         );
         return;
@@ -191,7 +179,7 @@ export function UploadBuktiModal({
     }
 
     if (currentSlotSubmissions.length === 0) {
-      setFormError(
+      alertToast.error(
         `Minimal 1 isian pada Bukti #${targetUrutan} harus dilengkapi sebelum disimpan.`,
       );
       return;
@@ -215,11 +203,7 @@ export function UploadBuktiModal({
       );
       onClose();
     } catch (err) {
-      if (err instanceof AppError) {
-        setFormError(err.message);
-      } else {
-        setFormError("Gagal menyimpan bukti kegiatan.");
-      }
+      alertToast.error(getErrorMessage(err, "Gagal menyimpan bukti kegiatan."));
     }
   }
 
@@ -248,7 +232,7 @@ export function UploadBuktiModal({
             variant="outline"
             size="lg"
             fullWidth
-            disabled={isApproved}
+            disabled={isApproved || isUploadingFile}
             isLoading={submitMutation.isPending}
             onClick={() => void handleAction("draft")}
           >
@@ -260,7 +244,7 @@ export function UploadBuktiModal({
             variant="primary"
             size="lg"
             fullWidth
-            disabled={isApproved}
+            disabled={isApproved || isUploadingFile}
             isLoading={submitMutation.isPending}
           >
             Kirim untuk Verifikasi
@@ -269,7 +253,6 @@ export function UploadBuktiModal({
       }
     >
       <form id="upload-bukti-form" onSubmit={handleFormSubmit} className="space-y-4" noValidate>
-        {formError && <Alert status="error">{formError}</Alert>}
 
         {isApproved && (
           <Alert status="success">

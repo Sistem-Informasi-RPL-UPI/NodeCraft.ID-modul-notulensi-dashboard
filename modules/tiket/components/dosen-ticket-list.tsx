@@ -4,16 +4,8 @@ import { FileDown } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/layout";
-import {
-  Alert,
-  BareInput,
-  Card,
-  ErrorState,
-  Select,
-  Skeleton,
-  TablePagination,
-  usePagination,
-} from "@/components/ui";
+import { Alert, BareInput, Card, ErrorState, Select, Skeleton, TablePagination, usePagination } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { useDebounce } from "@/lib/use-debounce";
 import { cn, getInitials } from "@/lib/utils";
 import { useTickets } from "../hooks/use-tickets";
@@ -216,9 +208,7 @@ export function DosenTicketList({ userFullName }: DosenTicketListProps) {
         ) : isError ? (
           <ErrorState
             message={
-              error instanceof Error
-                ? error.message
-                : "Gagal memuat daftar tiket saya."
+              getErrorMessage(error, "Gagal memuat daftar tiket saya.")
             }
             onRetry={() => refetch()}
           />
