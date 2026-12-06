@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowLeft, Edit3, LogOut, Plus, Search, Trash2, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Edit3,
+  LogOut,
+  Plus,
+  Search,
+  Trash2,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/layout";
@@ -45,6 +53,9 @@ const EMPTY_FORM: FormState = {
   jabatan: "",
   password: "",
 };
+
+// Kolom `nip` juga menyimpan NIM untuk mahasiswa; hanya labelnya yang beda.
+const idLabel = (role: UserRole) => (role === "Mahasiswa" ? "NIM" : "NIP");
 
 const ROLE_OPTIONS = ROLES.map((r) => ({
   value: r,
@@ -113,13 +124,14 @@ export function UsersManager({
     e.preventDefault();
     setFieldErrors({});
     setIsSubmitting(true);
+    const isMahasiswa = form.role === "Mahasiswa";
     const body = JSON.stringify({
       nip: form.nip,
       namaLengkap: form.namaLengkap,
       email: form.email,
       role: form.role,
-      pangkatGolongan: form.pangkatGolongan,
-      jabatan: form.jabatan,
+      pangkatGolongan: isMahasiswa ? "" : form.pangkatGolongan,
+      jabatan: isMahasiswa ? "" : form.jabatan,
       password: form.password,
     });
 
@@ -201,8 +213,8 @@ export function UsersManager({
               Manajemen User
             </h1>
             <p className="text-body-sm text-ink-muted">
-              Tambah, ubah, dan hapus akun beserta role-nya. Total {users.length}{" "}
-              user.
+              Tambah, ubah, dan hapus akun beserta role-nya. Total{" "}
+              {users.length} user.
             </p>
           </div>
           <Button
@@ -218,7 +230,7 @@ export function UsersManager({
           <div className="w-full max-w-sm">
             <Input
               name="search"
-              placeholder="Cari nama, email, atau NIP..."
+              placeholder="Cari nama, email, NIP, atau NIM..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               leftIcon={<Search className="h-4 w-4 text-ink-muted" />}
@@ -262,7 +274,7 @@ export function UsersManager({
                     )}
                   </div>
                   <p className="break-all text-caption text-ink-muted">
-                    {user.email} · NIP {user.nip}
+                    {user.email} · {idLabel(user.role)} {user.nip}
                     {user.jabatan ? ` · ${user.jabatan}` : ""}
                   </p>
                 </div>
@@ -333,7 +345,7 @@ export function UsersManager({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               name="nip"
-              label="NIP"
+              label={idLabel(form.role)}
               value={form.nip}
               onChange={(e) => setField("nip", e.target.value)}
               error={fieldErrors.nip}
@@ -364,22 +376,24 @@ export function UsersManager({
             error={fieldErrors.role}
             required
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              name="pangkatGolongan"
-              label="Pangkat/Golongan (opsional)"
-              value={form.pangkatGolongan}
-              onChange={(e) => setField("pangkatGolongan", e.target.value)}
-              error={fieldErrors.pangkatGolongan}
-            />
-            <Input
-              name="jabatan"
-              label="Jabatan (opsional)"
-              value={form.jabatan}
-              onChange={(e) => setField("jabatan", e.target.value)}
-              error={fieldErrors.jabatan}
-            />
-          </div>
+          {form.role !== "Mahasiswa" && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                name="pangkatGolongan"
+                label="Pangkat/Golongan (opsional)"
+                value={form.pangkatGolongan}
+                onChange={(e) => setField("pangkatGolongan", e.target.value)}
+                error={fieldErrors.pangkatGolongan}
+              />
+              <Input
+                name="jabatan"
+                label="Jabatan (opsional)"
+                value={form.jabatan}
+                onChange={(e) => setField("jabatan", e.target.value)}
+                error={fieldErrors.jabatan}
+              />
+            </div>
+          )}
           <Input
             name="password"
             type="password"

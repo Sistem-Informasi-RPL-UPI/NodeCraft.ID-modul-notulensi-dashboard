@@ -53,11 +53,11 @@ async function assertNoConflict(
 ) {
   const found = await deps.findUserConflicts(nip, email, excludeId);
   const fields: Record<string, string> = {};
-  if (nip && found.some((u) => u.nip === nip)) fields.nip = "NIP sudah terdaftar.";
+  if (nip && found.some((u) => u.nip === nip)) fields.nip = "NIP/NIM sudah terdaftar.";
   if (email && found.some((u) => u.email === email))
     fields.email = "Email sudah terdaftar.";
   if (Object.keys(fields).length > 0) {
-    throw new AppError("CONFLICT", "NIP atau email sudah digunakan.", 409, fields);
+    throw new AppError("CONFLICT", "NIP/NIM atau email sudah digunakan.", 409, fields);
   }
 }
 
