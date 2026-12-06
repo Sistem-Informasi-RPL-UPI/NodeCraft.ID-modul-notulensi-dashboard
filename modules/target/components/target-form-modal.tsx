@@ -2,17 +2,8 @@
 
 import { Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import {
-  Alert,
-  alertToast,
-  BareInput,
-  Button,
-  Input,
-  ModalForm,
-  Select,
-  TextArea,
-} from "@/components/ui";
-import { AppError, formatZodError } from "@/lib/http";
+import { alertToast, BareInput, Button, Input, ModalForm, Select, TextArea } from "@/components/ui";
+import { AppError, formatZodError, getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import {
   formatThousandsId,
@@ -117,7 +108,6 @@ export function TargetFormModal({
       : INITIAL_FORMAT_BUKTI.map((item) => ({ ...item })),
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
 
   function handleAddFormatField() {
     setFormatBukti((prev) => [
@@ -144,7 +134,6 @@ export function TargetFormModal({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFieldErrors({});
-    setFormError(null);
 
     const sanitized = validateAndSanitizeForm({
       kodeTarget,
@@ -167,6 +156,7 @@ export function TargetFormModal({
 
     if (!parsed.success) {
       setFieldErrors(formatZodError(parsed.error));
+      alertToast.error("Periksa kembali isian yang ditandai.");
       return;
     }
 
@@ -183,28 +173,19 @@ export function TargetFormModal({
       }
       onClose();
     } catch (err) {
-      if (err instanceof AppError) {
-        if (err.fields) setFieldErrors(err.fields);
-        setFormError(err.message);
-      } else {
-        setFormError("Gagal menyimpan master target.");
-      }
+      if (err instanceof AppError && err.fields) setFieldErrors(err.fields);
+      alertToast.error(getErrorMessage(err, "Gagal menyimpan master target."));
     }
   }
 
   async function handleDelete() {
     if (!editingTarget) return;
-    setFormError(null);
     try {
       await deleteMutation.mutateAsync(editingTarget.id);
-      alertToast.info("Master target telah dihapus.");
+      alertToast.success("Master target telah dihapus.");
       onClose();
     } catch (err) {
-      if (err instanceof AppError) {
-        setFormError(err.message);
-      } else {
-        setFormError("Gagal menghapus target.");
-      }
+      alertToast.error(getErrorMessage(err, "Gagal menghapus target."));
     }
   }
 
@@ -241,6 +222,7 @@ export function TargetFormModal({
                   variant="danger"
                   size="lg"
                   onClick={handleDelete}
+                  disabled={isPending}
                   isLoading={deleteMutation.isPending}
                 >
                   Hapus
@@ -255,6 +237,7 @@ export function TargetFormModal({
             size="lg"
             fullWidth
             isLoading={createMutation.isPending || updateMutation.isPending}
+            disabled={isPending}
           >
             Simpan Target
           </Button>
@@ -262,7 +245,6 @@ export function TargetFormModal({
       }
     >
       <form id="target-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {formError && <Alert status="error">{formError}</Alert>}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input

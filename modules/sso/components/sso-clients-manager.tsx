@@ -15,16 +15,9 @@ import {
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/layout";
-import {
-  Alert,
-  Button,
-  Card,
-  Input,
-  ModalForm,
-  TextArea,
-} from "@/components/ui";
+import { Alert, Button, Card, Input, ModalForm, TextArea, alertToast } from "@/components/ui";
 import { ROLE_METADATA, ROLES, type UserRole } from "@/config/roles";
-import { AppError, apiFetch } from "@/lib/http";
+import { AppError, getErrorMessage, apiFetch } from "@/lib/http";
 import { useDebounce } from "@/lib/use-debounce";
 import { getGreetingName } from "@/lib/utils";
 import type { SsoClientAdminItem, SsoClientSecretPayload } from "../types";
@@ -97,8 +90,6 @@ export function SsoClientsManager({
   const [clients, setClients] = useState<SsoClientAdminItem[]>(initialClients);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 250);
-  const [pageError, setPageError] = useState<string | null>(null);
-  const [pageSuccess, setPageSuccess] = useState<string | null>(null);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingClient, setEditingClient] = useState<SsoClientAdminItem | null>(
@@ -106,7 +97,6 @@ export function SsoClientsManager({
   );
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [busyClientId, setBusyClientId] = useState<string | null>(null);
@@ -135,7 +125,6 @@ export function SsoClientsManager({
     setEditingClient(null);
     setForm(EMPTY_FORM);
     setFieldErrors({});
-    setFormError(null);
     setModalMode("create");
   }
 
@@ -152,7 +141,6 @@ export function SsoClientsManager({
       isPublic: client.isPublic,
     });
     setFieldErrors({});
-    setFormError(null);
     setModalMode("edit");
   }
 
@@ -171,9 +159,6 @@ export function SsoClientsManager({
   async function handleSubmitForm(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFieldErrors({});
-    setFormError(null);
-    setPageError(null);
-    setPageSuccess(null);
     setIsSubmitting(true);
 
     try {
@@ -202,6 +187,7 @@ export function SsoClientsManager({
         setSecretHeading(res.data.client.name);
         setSecretResult(res.data);
         setCopiedKey(null);
+        alertToast.success(`Modul "${res.data.client.name}" dibuat.`);
       } else if (modalMode === "edit" && editingClient) {
         const res = await apiFetch<{ data: SsoClientAdminItem }>(
           `/api/sso/clients/${editingClient.id}`,
@@ -221,15 +207,11 @@ export function SsoClientsManager({
           prev.map((item) => (item.id === res.data.id ? res.data : item)),
         );
         setModalMode(null);
-        setPageSuccess(`Modul "${res.data.name}" diperbarui.`);
+        alertToast.success(`Modul "${res.data.name}" diperbarui.`);
       }
     } catch (err) {
-      if (err instanceof AppError) {
-        if (err.fields) setFieldErrors(err.fields);
-        setFormError(err.message);
-      } else {
-        setFormError("Gagal menyimpan modul.");
-      }
+      if (err instanceof AppError && err.fields) setFieldErrors(err.fields);
+      alertToast.error(getErrorMessage(err, "Gagal menyimpan modul."));
     } finally {
       setIsSubmitting(false);
     }
@@ -248,8 +230,6 @@ export function SsoClientsManager({
     }
 
     setBusyClientId(client.id);
-    setPageError(null);
-    setPageSuccess(null);
     try {
       const res = await apiFetch<{ data: SsoClientAdminItem }>(
         `/api/sso/clients/${client.id}`,
@@ -261,14 +241,14 @@ export function SsoClientsManager({
       setClients((prev) =>
         prev.map((item) => (item.id === res.data.id ? res.data : item)),
       );
-      setPageSuccess(
+      alertToast.success(
         nextActive
           ? `"${res.data.name}" diaktifkan.`
           : `"${res.data.name}" dinonaktifkan.`,
       );
     } catch (err) {
-      setPageError(
-        err instanceof AppError ? err.message : "Gagal mengubah status modul.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengubah status modul."),
       );
     } finally {
       setBusyClientId(null);
@@ -286,8 +266,6 @@ export function SsoClientsManager({
     }
 
     setBusyClientId(client.id);
-    setPageError(null);
-    setPageSuccess(null);
     try {
       const res = await apiFetch<{ data: SsoClientSecretPayload }>(
         `/api/sso/clients/${client.id}/rotate-secret`,
@@ -301,9 +279,10 @@ export function SsoClientsManager({
       setSecretHeading(`Secret Baru · ${res.data.client.name}`);
       setSecretResult(res.data);
       setCopiedKey(null);
+      alertToast.success("Secret baru berhasil dibuat.");
     } catch (err) {
-      setPageError(
-        err instanceof AppError ? err.message : "Gagal memutar secret.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal memutar secret."),
       );
     } finally {
       setBusyClientId(null);
@@ -316,7 +295,8 @@ export function SsoClientsManager({
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 2000);
     } catch {
-      // Abaikan bila clipboard API tidak tersedia.
+      setCopiedKey(null);
+      alertToast.error("Gagal menyalin. Silakan salin secara manual.");
     }
   }
 
@@ -372,8 +352,6 @@ export function SsoClientsManager({
           </Button>
         </section>
 
-        {pageError && <Alert status="error">{pageError}</Alert>}
-        {pageSuccess && <Alert status="success">{pageSuccess}</Alert>}
 
         <section className="grid grid-cols-3 gap-3 sm:gap-4">
           <Card className="p-4">
@@ -564,7 +542,6 @@ export function SsoClientsManager({
           className="space-y-4"
           noValidate
         >
-          {formError && <Alert status="error">{formError}</Alert>}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input

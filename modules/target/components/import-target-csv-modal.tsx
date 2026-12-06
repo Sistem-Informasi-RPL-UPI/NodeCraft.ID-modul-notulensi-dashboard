@@ -3,7 +3,7 @@
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { Alert, alertToast, Button, ModalForm } from "@/components/ui";
-import { AppError } from "@/lib/http";
+import { getErrorMessage } from "@/lib/http";
 import {
   MASTER_TARGET_CSV_TEMPLATE,
   parseMasterTargetCsv,
@@ -26,7 +26,6 @@ export function ImportTargetCsvModal({
 
   const [fileName, setFileName] = useState<string>("");
   const [rows, setRows] = useState<ParsedCsvRow[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resultSummary, setResultSummary] =
     useState<ImportTargetsResult | null>(null);
 
@@ -54,11 +53,10 @@ export function ImportTargetCsvModal({
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setErrorMessage(null);
     setResultSummary(null);
 
     if (!file.name.toLowerCase().endsWith(".csv")) {
-      setErrorMessage(
+      alertToast.error(
         "Silakan pilih berkas CSV (.csv). Di Excel, pilih Save As → CSV (Comma delimited).",
       );
       return;
@@ -68,7 +66,7 @@ export function ImportTargetCsvModal({
       const text = await file.text();
       const parsed = parseMasterTargetCsv(text);
       if (parsed.length === 0) {
-        setErrorMessage(
+        alertToast.error(
           "Berkas CSV kosong atau tidak memiliki baris data di bawah header.",
         );
         setRows([]);
@@ -77,7 +75,7 @@ export function ImportTargetCsvModal({
       setFileName(file.name);
       setRows(parsed);
     } catch {
-      setErrorMessage("Gagal membaca berkas CSV.");
+      alertToast.error("Gagal membaca berkas CSV.");
     } finally {
       e.target.value = "";
     }
@@ -85,28 +83,16 @@ export function ImportTargetCsvModal({
 
   async function handleImport() {
     if (validInputs.length === 0) {
-      setErrorMessage("Tidak ada baris valid yang dapat diimpor.");
+      alertToast.error("Tidak ada baris valid yang dapat diimpor.");
       return;
     }
 
-    setErrorMessage(null);
     try {
       const res = await importMutation.mutateAsync(validInputs);
       setResultSummary(res.data);
-      if (res.data.createdCount > 0) {
-        alertToast.success(
-          `${res.data.createdCount} master target berhasil diimpor.`,
-        );
-      } else {
-        alertToast.info(
-          "Tidak ada target baru ditambahkan (seluruh kode sudah terdaftar).",
-        );
-      }
     } catch (err) {
-      setErrorMessage(
-        err instanceof AppError
-          ? err.message
-          : "Gagal mengimpor master target.",
+      alertToast.error(
+        getErrorMessage(err, "Gagal mengimpor master target."),
       );
     }
   }
@@ -191,7 +177,6 @@ export function ImportTargetCsvModal({
           </Button>
         </div>
 
-        {errorMessage && <Alert status="error">{errorMessage}</Alert>}
 
         {resultSummary && (
           <Alert status="success">

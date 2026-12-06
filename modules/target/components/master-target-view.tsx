@@ -3,15 +3,8 @@
 import { FileDown, Plus, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/layout";
-import {
-  BareInput,
-  Button,
-  Card,
-  DataTable,
-  ErrorState,
-  Select,
-  type DataTableColumn,
-} from "@/components/ui";
+import { BareInput, Button, Card, DataTable, ErrorState, Select, type DataTableColumn } from "@/components/ui";
+import { getErrorMessage } from "@/lib/http";
 import { useDebounce } from "@/lib/use-debounce";
 import { cn, getInitials } from "@/lib/utils";
 import { formatTargetQuantity, isRupiahSatuan } from "@/modules/tiket/satuan";
@@ -371,9 +364,7 @@ export function MasterTargetView({ userFullName }: MasterTargetViewProps) {
         {isError ? (
           <ErrorState
             message={
-              error instanceof Error
-                ? error.message
-                : "Gagal memuat daftar master target."
+              getErrorMessage(error, "Gagal memuat daftar master target.")
             }
             onRetry={() => refetch()}
           />
