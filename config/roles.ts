@@ -18,6 +18,9 @@ export const STAFF_ROLES = [...PRIVILEGED_ROLES, "Dosen"] as const;
 /** Role khusus pengelola integrasi modul SSO (registrasi klien, secret, status). */
 export const SSO_ADMIN_ROLES = ["Admin_SSO"] as const;
 
+/** Role yang boleh mengelola akun user (tambah, ubah, hapus, atur role). */
+export const USER_ADMIN_ROLES = ["Admin", "Admin_SSO"] as const;
+
 export function isPrivilegedRole(role: UserRole): boolean {
   return (PRIVILEGED_ROLES as readonly string[]).includes(role);
 }
@@ -82,6 +85,7 @@ export const ROUTE_ROLE_PERMISSIONS: Record<string, readonly UserRole[]> = {
     "Admin_SSO",
   ],
   "/sso-clients": ["Admin_SSO"],
+  "/users": USER_ADMIN_ROLES,
   "/dashboard": ["Kaprodi", "Dosen", "Admin", "Staff_Kaprodi"],
   "/target": ["Kaprodi", "Admin", "Staff_Kaprodi"],
   "/tiket": ["Kaprodi", "Dosen", "Admin", "Staff_Kaprodi"],

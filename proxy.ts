@@ -7,6 +7,7 @@ import { verifySessionToken } from "@/lib/session";
 const PROTECTED_PREFIXES = [
   "/menu",
   "/sso-clients",
+  "/users",
   "/dashboard",
   "/target",
   "/tiket",
@@ -54,6 +55,7 @@ export const config = {
     "/login",
     "/menu/:path*",
     "/sso-clients/:path*",
+    "/users/:path*",
     "/dashboard/:path*",
     "/target/:path*",
     "/tiket/:path*",
