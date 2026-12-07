@@ -7,7 +7,7 @@ import {
   ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 export interface StatusPageAction {
@@ -50,12 +50,12 @@ const TONE_STYLES: Record<
     iconWrap: "bg-primary-50 text-brand",
   },
   warning: {
-    badge: "bg-warning-soft text-warning-ink border-warning/20",
-    iconWrap: "bg-warning-soft text-warning-ink",
+    badge: "bg-warning-bg text-warning-ink border-warning/30",
+    iconWrap: "bg-warning-bg text-warning-ink",
   },
   danger: {
-    badge: "bg-danger-soft text-danger-ink border-danger/20",
-    iconWrap: "bg-danger-soft text-danger-ink",
+    badge: "bg-danger-bg text-danger-ink border-danger/20",
+    iconWrap: "bg-danger-bg text-danger-ink",
   },
 };
 
@@ -66,17 +66,20 @@ function ActionButton({
   action: StatusPageAction;
   variant: "primary" | "outline";
 }) {
-  if (action.href) {
-    return (
-      <Link href={action.href}>
-        <Button variant={variant} size="md">
-          {action.label}
-        </Button>
-      </Link>
-    );
-  }
+  const router = useRouter();
+
   return (
-    <Button variant={variant} size="md" onClick={action.onClick}>
+    <Button
+      variant={variant}
+      size="md"
+      onClick={() => {
+        if (action.onClick) {
+          action.onClick();
+        } else if (action.href) {
+          router.push(action.href);
+        }
+      }}
+    >
       {action.label}
     </Button>
   );
@@ -102,7 +105,7 @@ export function StatusPage({
         fullScreen ? "min-h-screen" : "min-h-[60vh]"
       }`}
     >
-      <div className="w-full max-w-md rounded-2xl border border-border-soft bg-card p-8 text-center shadow-sm">
+      <div className="w-full max-w-md rounded-3xl border border-border-soft bg-card p-6 sm:p-8 text-center shadow-sm">
         <div
           className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${styles.iconWrap}`}
         >
@@ -110,12 +113,12 @@ export function StatusPage({
         </div>
 
         <span
-          className={`inline-flex items-center rounded-full border px-3 py-0.5 text-body-xs font-semibold tracking-wide ${styles.badge}`}
+          className={`inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold tracking-wide ${styles.badge}`}
         >
           HTTP {code}
         </span>
 
-        <h1 className="mt-4 font-heading text-h4 font-bold text-ink">
+        <h1 className="mt-4 font-heading text-lg sm:text-h5 font-bold text-ink leading-snug">
           {title}
         </h1>
 
@@ -124,7 +127,7 @@ export function StatusPage({
         </p>
 
         {digest && (
-          <p className="mt-3 rounded-lg border border-border-soft bg-surface px-3 py-1.5 font-mono text-body-xs text-ink-muted">
+          <p className="mt-3 rounded-xl border border-border-soft bg-surface px-3 py-1.5 font-mono text-xs text-ink-muted">
             Kode referensi: {digest}
           </p>
         )}
