@@ -31,6 +31,7 @@ export interface DatePickerProps {
   helperText?: string;
   disabled?: boolean;
   required?: boolean;
+  isRequired?: boolean;
   isLoading?: boolean;
   minValue?: string;
   maxValue?: string;
@@ -68,6 +69,7 @@ export function DatePicker({
   helperText,
   disabled,
   required,
+  isRequired,
   isLoading,
   minValue,
   maxValue,
@@ -99,6 +101,8 @@ export function DatePicker({
     }
   }
 
+  const isFieldRequired = Boolean(required || isRequired);
+
   return (
     <HeroDatePicker
       id={id}
@@ -110,7 +114,7 @@ export function DatePicker({
       maxValue={parsedMax}
       isInvalid={Boolean(error)}
       isDisabled={disabled}
-      isRequired={required}
+      isRequired={isFieldRequired}
       aria-label={ariaLabel ?? (!label ? "Pilih tanggal" : undefined)}
       className={cn("flex w-full flex-col gap-1.5", className)}
     >
@@ -119,6 +123,11 @@ export function DatePicker({
           className={cn("text-body-sm font-medium text-ink", labelClassName)}
         >
           {label}
+          {isFieldRequired && (
+            <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+              *
+            </span>
+          )}
         </Label>
       )}
       <DateField.Group

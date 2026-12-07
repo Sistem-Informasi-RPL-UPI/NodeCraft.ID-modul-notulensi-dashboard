@@ -223,6 +223,7 @@ export function EvaluasiSkpCard({
                 type="text"
                 inputMode="numeric"
                 label="Realisasi (Rp)"
+                required
                 placeholder="Rp 0"
                 value={realisasi ? `Rp ${formatThousandsId(realisasi)}` : ""}
                 onChange={(e) => {
@@ -237,6 +238,7 @@ export function EvaluasiSkpCard({
                 type="text"
                 inputMode="numeric"
                 label={`Realisasi (${ticket.satuan})`}
+                required
                 placeholder="0"
                 value={realisasi}
                 onChange={(e) => {
@@ -269,6 +271,7 @@ export function EvaluasiSkpCard({
           <TextArea
             id="evaluasi-umpan-balik"
             label="Umpan Balik Berkelanjutan Kaprodi"
+            required
             size="sm"
             rows={3}
             placeholder="Contoh: Kaprodi: ybs telah membimbing 12 dari 15 mahasiswa berprestasi; perlu peningkatan pendampingan di semester berikutnya."

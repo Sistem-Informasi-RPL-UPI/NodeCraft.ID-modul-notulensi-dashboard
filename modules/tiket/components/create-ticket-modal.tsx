@@ -272,6 +272,7 @@ export function CreateTicketModal({
         <Select
           id="penugasan-target"
           label="Master Target SKP"
+          required
           isLoading={isLoadingTargets || targets.length === 0}
           value={targetId}
           onChange={(e) => setTargetId(e.target.value)}
@@ -366,6 +367,9 @@ export function CreateTicketModal({
               className="text-body-sm font-semibold text-ink"
             >
               Pembagian Dosen &amp; Kuantitas ({rows.length} dosen dipilih)
+              <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+                *
+              </span>
             </label>
             <div className="flex items-center gap-3">
               {rows.length > 0 && selectedTarget && (
@@ -507,6 +511,7 @@ export function CreateTicketModal({
           <DatePicker
             name="tenggatWaktu"
             label="Tenggat"
+            required
             value={tenggatWaktu}
             onChange={(e) => setTenggatWaktu(e.target.value)}
             error={fieldErrors.tenggatWaktu}
@@ -515,6 +520,7 @@ export function CreateTicketModal({
           <Select
             id="penugasan-prioritas"
             label="Prioritas"
+            required
             value={prioritas}
             onChange={(e) =>
               setPrioritas(e.target.value as PrioritasTiketType)

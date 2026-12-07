@@ -23,6 +23,7 @@ export interface TextAreaProps
   error?: string;
   helperText?: string;
   isLoading?: boolean;
+  isRequired?: boolean;
   size?: "sm" | "md";
 }
 
@@ -44,6 +45,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       rows,
       disabled,
       required,
+      isRequired,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       ...props
@@ -61,13 +63,14 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         />
       );
     }
+    const isFieldRequired = Boolean(required || isRequired);
     return (
       <TextField
         fullWidth
         name={name}
         isInvalid={Boolean(error)}
         isDisabled={disabled}
-        isRequired={required}
+        isRequired={isFieldRequired}
         aria-label={ariaLabel ?? (!label ? (props.placeholder || name || "TextArea") : undefined)}
         aria-labelledby={ariaLabelledBy}
         className="flex w-full flex-col gap-1.5"
@@ -77,6 +80,11 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
             className={cn("text-body-sm font-medium text-ink", labelClassName)}
           >
             {label}
+            {isFieldRequired && (
+              <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+                *
+              </span>
+            )}
           </Label>
         )}
         <HeroTextArea

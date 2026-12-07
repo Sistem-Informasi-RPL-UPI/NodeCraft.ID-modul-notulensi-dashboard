@@ -336,13 +336,14 @@ export function UploadBuktiModal({
             </>
           ) : (
             ticket.formatBukti.map((fb) => {
-              const labelText = `${fb.namaField}${fb.statusIsian === "Wajib" ? " *" : ""}`;
+              const isWajib = fb.statusIsian === "Wajib";
               if (fb.tipeData === "Tanggal") {
                 return (
                   <DatePicker
                     key={`${targetUrutan}-${fb.id}`}
                     name={`bukti-${fb.id}`}
-                    label={labelText}
+                    label={fb.namaField}
+                    required={isWajib}
                     disabled={isApproved}
                     value={getValue(fb.id)}
                     onChange={(e) => setValue(fb.id, e.target.value)}
@@ -354,7 +355,8 @@ export function UploadBuktiModal({
                   key={`${targetUrutan}-${fb.id}`}
                   name={`bukti-${fb.id}`}
                   type={fb.tipeData === "Angka" ? "number" : "text"}
-                  label={labelText}
+                  label={fb.namaField}
+                  required={isWajib}
                   disabled={isApproved}
                   placeholder={
                     fb.tipeData === "Tautan"
