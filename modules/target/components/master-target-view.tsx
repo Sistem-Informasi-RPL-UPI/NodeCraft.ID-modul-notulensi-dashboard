@@ -277,41 +277,43 @@ export function MasterTargetView({ userFullName }: MasterTargetViewProps) {
       </div>
 
       <Card className="p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 flex-1">
-            <Select
-              id="filter-tahun"
-              label="Tahun"
-              size="filter"
-              value={tahunFilter}
-              onChange={(e) => setTahunFilter(e.target.value)}
-              className="min-w-[120px]"
-              options={[
-                { value: "2026", label: "2026" },
-                { value: "2025", label: "2025" },
-                { value: "2027", label: "2027" },
-                { value: "2023", label: "2023" },
-                { value: "Semua", label: "Semua" },
-              ]}
-            />
+        <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 flex-1">
+            <div className="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex sm:items-center sm:gap-3">
+              <Select
+                id="filter-tahun"
+                label="Tahun"
+                size="filter"
+                value={tahunFilter}
+                onChange={(e) => setTahunFilter(e.target.value)}
+                className="w-full min-w-0 sm:w-auto sm:min-w-[120px]"
+                options={[
+                  { value: "2026", label: "2026" },
+                  { value: "2025", label: "2025" },
+                  { value: "2027", label: "2027" },
+                  { value: "2023", label: "2023" },
+                  { value: "Semua", label: "Semua" },
+                ]}
+              />
 
-            <Select
-              id="filter-kategori"
-              label="Kategori"
-              size="filter"
-              value={kategoriFilter}
-              onChange={(e) => setKategoriFilter(e.target.value)}
-              className="min-w-[140px]"
-              options={[
-                { value: "Semua", label: "Semua Kategori" },
-                ...KATEGORI_TARGET_VALUES.map((k) => ({
-                  value: k,
-                  label: `${k} · ${KATEGORI_TARGET_META[k].source}`,
-                })),
-              ]}
-            />
+              <Select
+                id="filter-kategori"
+                label="Kategori"
+                size="filter"
+                value={kategoriFilter}
+                onChange={(e) => setKategoriFilter(e.target.value)}
+                className="w-full min-w-0 sm:w-auto sm:min-w-[140px]"
+                options={[
+                  { value: "Semua", label: "Semua Kategori" },
+                  ...KATEGORI_TARGET_VALUES.map((k) => ({
+                    value: k,
+                    label: `${k} · ${KATEGORI_TARGET_META[k].source}`,
+                  })),
+                ]}
+              />
+            </div>
 
-            <div className="flex flex-col rounded-2xl border border-border-soft bg-card px-4 py-1.5 min-w-[220px] flex-1 max-w-sm transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+            <div className="flex flex-col rounded-2xl border border-border-soft bg-card px-4 py-1.5 w-full min-w-0 sm:min-w-[220px] sm:flex-1 sm:max-w-sm transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
               <label
                 htmlFor="filter-search-target"
                 className="text-[11px] text-ink-muted"
