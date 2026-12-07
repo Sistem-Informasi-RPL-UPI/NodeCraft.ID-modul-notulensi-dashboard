@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   IdCard,
+  Info,
   Mail,
   User,
 } from "lucide-react";
@@ -46,7 +47,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         "h-7 shrink-0 gap-1 px-2.5 text-[11px] font-semibold",
         copied
           ? "bg-success-bg text-success-ink hover:bg-success-bg hover:text-success-ink"
-          : "border border-border-soft/80 bg-card text-ink-muted",
+          : "border border-border-soft/80 bg-card text-ink-muted shadow-2xs",
       )}
     >
       {copied ? "Tersalin" : "Salin"}
@@ -75,13 +76,13 @@ function InfoField({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border-soft/70 bg-surface px-4 py-3.5",
+        "rounded-2xl bg-surface px-4 py-3.5",
         fullWidth && "sm:col-span-2",
       )}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 min-h-[28px]">
         <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-muted">
-          <span className="text-brand/80">{icon}</span>
+          <span className="text-brand/75">{icon}</span>
           {label}
         </span>
         {copyable && hasValue && (
@@ -90,7 +91,7 @@ function InfoField({
       </div>
       <p
         className={cn(
-          "mt-1.5 text-body-md font-semibold break-words",
+          "mt-1 text-sm sm:text-[15px] font-semibold break-words leading-snug",
           hasValue ? "text-ink" : "italic font-normal text-ink-muted",
         )}
       >
@@ -103,11 +104,11 @@ function InfoField({
 export function ProfileInfoCard({ user }: ProfileInfoCardProps) {
   return (
     <Card className="p-5 sm:p-6 lg:col-span-7">
-      <div className="mb-5">
-        <h2 className="font-heading text-h3 font-bold text-ink">
+      <div className="mb-4">
+        <h2 className="font-heading text-base sm:text-h6 font-bold text-ink">
           Data Kepegawaian &amp; Akun
         </h2>
-        <p className="mt-1 text-body-sm text-ink-muted">
+        <p className="mt-0.5 text-body-sm text-ink-muted">
           Informasi resmi yang tersimpan pada sistem SACIBIRU RPL.
         </p>
       </div>
@@ -115,7 +116,7 @@ export function ProfileInfoCard({ user }: ProfileInfoCardProps) {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <InfoField
           icon={<User className="h-3.5 w-3.5" />}
-          label="Nama Lengkap & Gelar"
+          label="Nama lengkap & gelar"
           value={user.namaLengkap}
           fullWidth
         />
@@ -127,7 +128,7 @@ export function ProfileInfoCard({ user }: ProfileInfoCardProps) {
         />
         <InfoField
           icon={<Mail className="h-3.5 w-3.5" />}
-          label="Email Institusi"
+          label="Email institusi"
           value={user.email}
           copyable
         />
@@ -138,15 +139,27 @@ export function ProfileInfoCard({ user }: ProfileInfoCardProps) {
         />
         <InfoField
           icon={<Award className="h-3.5 w-3.5" />}
-          label="Pangkat / Golongan Ruang"
+          label="Pangkat / golongan ruang"
           value={user.pangkatGolongan}
         />
         <InfoField
           icon={<Building2 className="h-3.5 w-3.5" />}
-          label="Unit Kerja"
+          label="Unit kerja"
           value="Prodi Rekayasa Perangkat Lunak — UPI Kampus Cibiru"
           fullWidth
         />
+      </div>
+
+      <div className="mt-4 flex items-start gap-3 rounded-2xl bg-primary-50/75 px-4 py-3.5 text-body-sm text-ink-muted">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+        <p className="leading-relaxed">
+          Data ini otomatis dipakai pada dokumen cetak resmi (
+          <span className="font-semibold text-ink">
+            Rencana &amp; Evaluasi SKP, Undangan, serta Daftar Hadir Rapat
+          </span>
+          ). Untuk perubahan identitas, pangkat/jabatan, atau reset kata sandi,
+          hubungi <span className="font-semibold text-ink">Administrator Prodi</span>.
+        </p>
       </div>
     </Card>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ExternalLink, LayoutGrid, LogOut, Moon, Sun } from "lucide-react";
+import { LayoutGrid, LogOut, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { LogoutConfirmModal } from "@/components/layout/logout-confirm-modal";
 import { useTheme } from "@/components/layout/theme-toggle";
@@ -16,32 +16,32 @@ export function ProfileSessionCard() {
   return (
     <>
       <Card className="p-5 sm:p-6">
-        <h2 className="font-heading text-h3 font-bold text-ink">
+        <h2 className="font-heading text-base sm:text-h6 font-bold text-ink">
           Preferensi &amp; Sesi
         </h2>
-        <p className="mt-1 text-body-sm text-ink-muted">
+        <p className="mt-0.5 text-body-sm text-ink-muted">
           Pengaturan tampilan lokal browser dan navigasi portal akun Anda.
         </p>
 
-        {/* Segmented Control Tema (kontrol toggle khusus, bukan action button standar) */}
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border-soft/70 bg-surface p-3.5">
-          <div>
-            <p className="text-body-sm font-semibold text-ink">Tema Tampilan</p>
-            <p className="text-[12px] text-ink-muted">
+        {/* Pengatur Tema — layout fleksibel agar deskripsi tetap 1-2 baris rapi */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface p-4">
+          <div className="min-w-[140px]">
+            <p className="text-body-sm font-bold text-ink">Tema tampilan</p>
+            <p className="mt-0.5 text-[12px] text-ink-muted">
               Tersimpan di perangkat ini saja
             </p>
           </div>
           <div
             role="group"
             aria-label="Pilih tema tampilan"
-            className="inline-flex rounded-full border border-border-soft bg-card p-1"
+            className="inline-flex shrink-0 rounded-full border border-border-soft/80 bg-card p-1"
           >
             <button
               type="button"
               onClick={() => setTheme("light")}
               aria-pressed={theme === "light"}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer",
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer",
                 theme === "light"
                   ? "bg-primary text-white shadow-xs"
                   : "text-ink-muted hover:text-ink",
@@ -55,7 +55,7 @@ export function ProfileSessionCard() {
               onClick={() => setTheme("dark")}
               aria-pressed={theme === "dark"}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer",
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer",
                 theme === "dark"
                   ? "bg-primary text-white shadow-xs"
                   : "text-ink-muted hover:text-ink",
@@ -67,24 +67,25 @@ export function ProfileSessionCard() {
           </div>
         </div>
 
-        {/* Aksi Sesi memakai Button standar dari components/ui */}
-        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+        {/* Aksi Sesi — 50:50 di desktop, stack di mobile */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <Button
-            variant="outline"
+            variant="accent"
             size="md"
-            leftIcon={<LayoutGrid className="h-4 w-4" />}
-            rightIcon={<ExternalLink className="h-3.5 w-3.5 opacity-70" />}
+            fullWidth
+            leftIcon={<LayoutGrid className="h-4 w-4 shrink-0" />}
             onClick={() => router.push("/menu")}
-            className="flex-1 text-body-sm"
+            className="px-3.5 text-body-sm font-semibold whitespace-nowrap"
           >
             Portal Menu Utama
           </Button>
           <Button
-            variant="danger"
+            variant="ghost"
             size="md"
-            leftIcon={<LogOut className="h-4 w-4" />}
+            fullWidth
+            leftIcon={<LogOut className="h-4 w-4 shrink-0" />}
             onClick={() => setLogoutOpen(true)}
-            className="text-body-sm"
+            className="bg-danger-bg! px-3.5 text-body-sm font-semibold text-danger-ink! hover:opacity-90 whitespace-nowrap"
           >
             Keluar
           </Button>
