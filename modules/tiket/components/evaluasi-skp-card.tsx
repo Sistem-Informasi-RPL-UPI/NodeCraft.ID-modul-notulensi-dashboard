@@ -57,12 +57,20 @@ export function EvaluasiSkpCard({
 }: EvaluasiSkpCardProps) {
   const evaluateMutation = useEvaluateTicket(ticket.id);
 
+  const initialRealisasi = ticket.realisasiKuantitas ?? ticket.progresSubmisiCount;
   const [realisasi, setRealisasi] = useState<string>(() =>
-    String(ticket.realisasiKuantitas ?? ticket.progresSubmisiCount),
+    String(initialRealisasi),
   );
-  const [ratingOverride, setRatingOverride] = useState<string>(
-    () => ticket.ratingEkspektasi ?? "AUTO",
-  );
+  const [ratingOverride, setRatingOverride] = useState<string>(() => {
+    if (!ticket.ratingEkspektasi) return "AUTO";
+    const autoInitial = recommendRating(
+      initialRealisasi,
+      ticket.kuantitasDitugaskan,
+    );
+    return ticket.ratingEkspektasi === autoInitial
+      ? "AUTO"
+      : ticket.ratingEkspektasi;
+  });
   const [umpanBalik, setUmpanBalik] = useState<string>(
     () => ticket.umpanBalikKaprodi ?? "",
   );
@@ -217,7 +225,10 @@ export function EvaluasiSkpCard({
                 label="Realisasi (Rp)"
                 placeholder="Rp 0"
                 value={realisasi ? `Rp ${formatThousandsId(realisasi)}` : ""}
-                onChange={(e) => setRealisasi(stripNonDigits(e.target.value))}
+                onChange={(e) => {
+                  setRealisasi(stripNonDigits(e.target.value));
+                  setRatingOverride("AUTO");
+                }}
                 error={fieldErrors.realisasiKuantitas}
               />
             ) : (
@@ -228,7 +239,10 @@ export function EvaluasiSkpCard({
                 label={`Realisasi (${ticket.satuan})`}
                 placeholder="0"
                 value={realisasi}
-                onChange={(e) => setRealisasi(stripNonDigits(e.target.value))}
+                onChange={(e) => {
+                  setRealisasi(stripNonDigits(e.target.value));
+                  setRatingOverride("AUTO");
+                }}
                 error={fieldErrors.realisasiKuantitas}
               />
             )}
