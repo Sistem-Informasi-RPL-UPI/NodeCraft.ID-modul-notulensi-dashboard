@@ -538,7 +538,7 @@ export async function saveTicketEvaluationRecord(
   params: {
     realisasiKuantitas: number;
     ratingEkspektasi: RatingEkspektasiType;
-    perilakuKerjaRatings: {
+    perilakuKerjaRatings?: {
       berorientasiPelayanan: RatingEkspektasiType | null;
       akuntabel: RatingEkspektasiType | null;
       kompeten: RatingEkspektasiType | null;
@@ -566,14 +566,18 @@ export async function saveTicketEvaluationRecord(
       data: {
         realisasi_kuantitas: params.realisasiKuantitas,
         rating_ekspektasi: params.ratingEkspektasi,
-        perilaku_berorientasi_pelayanan:
-          params.perilakuKerjaRatings.berorientasiPelayanan,
-        perilaku_akuntabel: params.perilakuKerjaRatings.akuntabel,
-        perilaku_kompeten: params.perilakuKerjaRatings.kompeten,
-        perilaku_harmonis: params.perilakuKerjaRatings.harmonis,
-        perilaku_loyal: params.perilakuKerjaRatings.loyal,
-        perilaku_adaptif: params.perilakuKerjaRatings.adaptif,
-        perilaku_kolaboratif: params.perilakuKerjaRatings.kolaboratif,
+        ...(params.perilakuKerjaRatings
+          ? {
+              perilaku_berorientasi_pelayanan:
+                params.perilakuKerjaRatings.berorientasiPelayanan,
+              perilaku_akuntabel: params.perilakuKerjaRatings.akuntabel,
+              perilaku_kompeten: params.perilakuKerjaRatings.kompeten,
+              perilaku_harmonis: params.perilakuKerjaRatings.harmonis,
+              perilaku_loyal: params.perilakuKerjaRatings.loyal,
+              perilaku_adaptif: params.perilakuKerjaRatings.adaptif,
+              perilaku_kolaboratif: params.perilakuKerjaRatings.kolaboratif,
+            }
+          : {}),
         umpan_balik_kaprodi: params.umpanBalikKaprodi,
         tanggal_evaluasi: new Date(),
       },
