@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui";
 import { canAccessRoute } from "@/config/roles";
@@ -16,7 +16,7 @@ async function TargetContent() {
     redirect("/login");
   }
   if (!canAccessRoute(session.role, "/target")) {
-    redirect("/dashboard");
+    forbidden();
   }
 
   return <MasterTargetView userFullName={session.namaLengkap} />;
