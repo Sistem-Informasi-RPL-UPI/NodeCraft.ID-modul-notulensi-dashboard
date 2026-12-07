@@ -4,10 +4,7 @@ import { Award, FileDown, Layers } from "lucide-react";
 import Link from "next/link";
 import { Card, Select } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import {
-  KATEGORI_TARGET_META,
-  type KategoriTargetType,
-} from "@/modules/target";
+import { KATEGORI_TARGET_META } from "@/modules/target";
 import type { SkpCategorySummaryItem, SkpEvaluasiSummary } from "../types";
 
 export interface SkpOverviewSectionProps {
@@ -22,15 +19,8 @@ export interface SkpOverviewSectionProps {
   pdfLabel?: string;
 }
 
-const KATEGORI_STYLES: Record<
-  KategoriTargetType,
-  { badge: string; bar: string }
-> = {
-  IKU: { badge: "bg-primary-50 text-brand", bar: "bg-primary" },
-  IKK: { badge: "bg-warning-bg text-warning-ink", bar: "bg-warning" },
-  IKF: { badge: "bg-info-bg text-info-ink", bar: "bg-info" },
-  IKP: { badge: "bg-success-bg text-success-ink", bar: "bg-success" },
-};
+const EMPTY_SEGMENTS = Array.from({ length: 8 }, (_, idx) => idx);
+const MAX_PROGRESS_SEGMENTS = 20;
 
 export function SkpOverviewSection({
   title,
@@ -100,48 +90,155 @@ export function SkpOverviewSection({
       </div>
 
       {/* 4 Kategori SKP Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {categories.map((cat) => {
           const meta = KATEGORI_TARGET_META[cat.kategori];
-          const style = KATEGORI_STYLES[cat.kategori];
+          const hasTarget = cat.totalTarget > 0 || cat.totalTiket > 0;
+          const isFull =
+            cat.totalTiket > 0 &&
+            (cat.tercapaiCount >= cat.totalTiket || cat.capaianPersen >= 100);
+
+          const segmentCount =
+            cat.totalTiket > 0
+              ? Math.min(cat.totalTiket, MAX_PROGRESS_SEGMENTS)
+              : 0;
+          const filledSegments =
+            cat.totalTiket > 0
+              ? cat.totalTiket <= MAX_PROGRESS_SEGMENTS
+                ? cat.tercapaiCount
+                : Math.round(
+                    (cat.tercapaiCount / cat.totalTiket) * segmentCount,
+                  )
+              : 0;
+
           return (
             <div
               key={cat.kategori}
-              className="rounded-2xl border border-border-soft bg-surface/60 p-4 space-y-2.5"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-border-soft bg-surface/60 p-4 sm:p-5 transition-colors hover:border-primary/25"
             >
-              <div className="flex items-center justify-between gap-2">
+              {/* Header: Badge Kotak + Nama Kategori & Sumber */}
+              <div className="flex items-start gap-3">
                 <span
                   title={meta.fullName}
                   className={cn(
-                    "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                    style.badge,
+                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-heading text-[13px] font-bold tracking-wide",
+                    hasTarget
+                      ? "bg-primary text-white shadow-xs"
+                      : "bg-primary-50 text-brand",
                   )}
                 >
                   {cat.kategori}
                 </span>
-                <span className="font-heading text-h6 font-bold text-ink">
-                  {cat.capaianPersen}%
+                <div className="min-w-0">
+                  <p className="font-heading text-body-sm font-bold leading-snug text-ink">
+                    {meta.fullName}
+                  </p>
+                  <p className="mt-0.5 truncate text-[12px] text-ink-muted">
+                    {meta.source}
+                  </p>
+                </div>
+              </div>
+
+              {/* Hero Persentase + Status */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                  <div className="flex items-baseline gap-0.5">
+                    <span
+                      className={cn(
+                        "font-heading text-h2 font-bold leading-none tracking-tight",
+                        hasTarget ? "text-ink" : "text-ink-subtle",
+                      )}
+                    >
+                      {cat.capaianPersen}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-heading text-body-md font-bold",
+                        hasTarget ? "text-ink-muted" : "text-ink-subtle",
+                      )}
+                    >
+                      %
+                    </span>
+                  </div>
+
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-[12px] font-semibold",
+                      !hasTarget
+                        ? "text-ink-subtle"
+                        : isFull
+                          ? "text-success-ink"
+                          : "text-ink-muted",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-2 w-2 shrink-0 rounded-full",
+                        !hasTarget
+                          ? "bg-border-default"
+                          : isFull
+                            ? "bg-success"
+                            : "bg-primary",
+                      )}
+                    />
+                    {!hasTarget
+                      ? "Belum ada target"
+                      : isFull
+                        ? "Tercapai penuh"
+                        : "Sedang berjalan"}
+                  </span>
+                </div>
+
+                {/* Segmented Progress Indicator */}
+                {segmentCount === 0 ? (
+                  <div
+                    className="grid grid-cols-8 gap-1.5"
+                    aria-label="Belum ada target"
+                  >
+                    {EMPTY_SEGMENTS.map((idx) => (
+                      <span
+                        key={idx}
+                        className="h-2 rounded-full border border-dashed border-border-default"
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="flex items-center gap-1"
+                    role="progressbar"
+                    aria-valuenow={cat.capaianPersen}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Capaian ${cat.kategori} ${cat.capaianPersen}%`}
+                  >
+                    {Array.from({ length: segmentCount }, (_, idx) => (
+                      <span
+                        key={idx}
+                        className={cn(
+                          "h-2 flex-1 rounded-full transition-colors",
+                          idx < filledSegments
+                            ? "bg-primary"
+                            : "bg-border-soft",
+                        )}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer: Indikator & Tiket Tercapai */}
+              <div className="flex items-center justify-between gap-2 border-t border-border-soft pt-3 text-[12px] text-ink-muted">
+                <span className="truncate">
+                  <strong className="font-semibold text-ink">
+                    {cat.totalTarget}
+                  </strong>{" "}
+                  indikator
                 </span>
-              </div>
-
-              <div>
-                <p className="text-[12px] font-semibold text-ink">
-                  {meta.fullName}
-                </p>
-                <p className="text-[11px] text-ink-muted">{meta.source}</p>
-              </div>
-
-              <div className="h-2 w-full rounded-full bg-card overflow-hidden">
-                <div
-                  className={cn("h-full rounded-full transition-all", style.bar)}
-                  style={{ width: `${Math.min(100, cat.capaianPersen)}%` }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between text-[11px] text-ink-muted">
-                <span>{cat.totalTarget} indikator</span>
-                <span>
-                  {cat.tercapaiCount}/{cat.totalTiket} tiket tercapai
+                <span className="shrink-0">
+                  <strong className="font-semibold text-ink">
+                    {cat.tercapaiCount}/{cat.totalTiket}
+                  </strong>{" "}
+                  tiket tercapai
                 </span>
               </div>
             </div>
