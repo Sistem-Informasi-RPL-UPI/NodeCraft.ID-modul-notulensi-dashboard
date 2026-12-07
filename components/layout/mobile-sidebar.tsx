@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpenCheck,
   Calendar,
+  ChevronRight,
   LayoutGrid,
   LogOut,
   Target,
@@ -49,6 +50,8 @@ export function MobileSidebar({
   const navItems = getNavigationForRole(role);
   const initials = getInitials(fullName);
   const roleMeta = ROLE_METADATA[role];
+  const isProfileActive =
+    pathname === "/profil" || pathname.startsWith("/profil/");
 
   // Auto-close saat berpindah halaman (hanya jika pathname berubah)
   useEffect(() => {
@@ -136,7 +139,18 @@ export function MobileSidebar({
           </div>
 
           {/* User Profile Card */}
-          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-surface p-3 border border-border-soft/60">
+          <Link
+            href="/profil"
+            onClick={onClose}
+            aria-label="Lihat Profil Saya"
+            aria-current={isProfileActive ? "page" : undefined}
+            className={cn(
+              "mt-4 flex items-center gap-3 rounded-2xl p-3 border transition-colors",
+              isProfileActive
+                ? "bg-primary-50/70 border-primary/40"
+                : "bg-surface border-border-soft/60 hover:border-brand/40 hover:bg-primary-50/50",
+            )}
+          >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-body-sm font-bold text-on-secondary">
               {initials}
             </span>
@@ -148,7 +162,8 @@ export function MobileSidebar({
                 {roleMeta?.label ?? role}
               </span>
             </div>
-          </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
+          </Link>
         </div>
 
         {/* Navigation Items List */}
