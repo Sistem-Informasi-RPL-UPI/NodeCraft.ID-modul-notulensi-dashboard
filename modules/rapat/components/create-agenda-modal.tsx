@@ -222,7 +222,7 @@ export function CreateAgendaModal({
         }
         size="lg"
         footer={
-          <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             <Button
               variant="outline"
               size="md"
@@ -242,7 +242,7 @@ export function CreateAgendaModal({
             >
               {isEditing ? "Simpan Perubahan" : "Simpan & Kirim Undangan"}
             </Button>
-          </>
+          </div>
         }
       >
         <div className="space-y-4">

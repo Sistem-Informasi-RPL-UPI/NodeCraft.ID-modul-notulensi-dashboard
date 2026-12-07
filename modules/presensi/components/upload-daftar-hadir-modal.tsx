@@ -148,7 +148,7 @@ export function UploadDaftarHadirModal({
       subtitle="Unggah scan lembar daftar hadir bertanda tangan dan sesuaikan status kehadiran peserta"
       size="lg"
       footer={
-        <>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
           <Button
             variant="outline"
             size="md"
@@ -168,7 +168,7 @@ export function UploadDaftarHadirModal({
           >
             Simpan Daftar Hadir
           </Button>
-        </>
+        </div>
       }
     >
       <div className="space-y-5">
