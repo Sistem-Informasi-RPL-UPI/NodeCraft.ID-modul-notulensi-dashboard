@@ -67,6 +67,17 @@ export async function listUsersAdmin(
   return (await deps.listUsers()).map(toItem);
 }
 
+/**
+ * Mengambil data profil terbaru user yang sedang login (read-only, tanpa password).
+ */
+export async function getUserProfileById(
+  id: string,
+  deps: Pick<UsersAdminDeps, "findUserRowById"> = defaultDeps,
+): Promise<UserAdminItem | null> {
+  const row = await deps.findUserRowById(id);
+  return row ? toItem(row) : null;
+}
+
 export async function createUserAdmin(
   input: CreateUserInput,
   deps: UsersAdminDeps = defaultDeps,

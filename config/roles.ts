@@ -91,6 +91,7 @@ export const ROUTE_ROLE_PERMISSIONS: Record<string, readonly UserRole[]> = {
   "/tiket": ["Kaprodi", "Dosen", "Admin", "Staff_Kaprodi"],
   "/arsip": ["Kaprodi", "Dosen", "Admin", "Staff_Kaprodi"],
   "/rapat": ["Kaprodi", "Dosen", "Admin", "Staff_Kaprodi"],
+  "/profil": ["Kaprodi", "Dosen", "Admin", "Staff_Kaprodi"],
 };
 
 export function canAccessRoute(role: UserRole, pathname: string): boolean {
