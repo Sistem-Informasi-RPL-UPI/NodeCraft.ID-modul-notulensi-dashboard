@@ -250,6 +250,7 @@ export function TargetFormModal({
           <Input
             name="kodeTarget"
             label="Kode"
+            required
             isLoading={isLoading}
             placeholder="IKU-01"
             value={kodeTarget}
@@ -260,6 +261,7 @@ export function TargetFormModal({
           <Select
             id="target-kategori"
             label="Kategori SKP"
+            required
             isLoading={isLoading}
             value={kategori}
             onChange={(e) => setKategori(e.target.value as KategoriTargetType)}
@@ -273,6 +275,7 @@ export function TargetFormModal({
           <Select
             id="target-jenis-hasil"
             label="Jenis Hasil"
+            required
             isLoading={isLoading}
             value={jenisHasil}
             onChange={(e) =>
@@ -289,6 +292,7 @@ export function TargetFormModal({
         <Input
           name="namaTarget"
           label="Nama indikator / target"
+          required
           isLoading={isLoading}
           placeholder="Mahasiswa Diploma dan Sarjana berprestasi di luar Program Studi"
           value={namaTarget}
@@ -323,6 +327,7 @@ export function TargetFormModal({
               type="text"
               inputMode="numeric"
               label="Kuantitas target (Rp)"
+              required
               isLoading={isLoading}
               placeholder="Rp 300.000.000"
               value={
@@ -339,6 +344,7 @@ export function TargetFormModal({
               type="text"
               inputMode="numeric"
               label="Kuantitas target"
+              required
               isLoading={isLoading}
               placeholder="Contoh: 5"
               value={kuantitasTotal}
@@ -352,6 +358,7 @@ export function TargetFormModal({
           <Select
             id="target-satuan"
             label="Satuan"
+            required
             isLoading={isLoading}
             value={satuan}
             onChange={(e) => setSatuan(e.target.value)}
@@ -368,6 +375,7 @@ export function TargetFormModal({
           <Select
             id="target-tahun"
             label="Tahun"
+            required
             isLoading={isLoading}
             value={tahun}
             onChange={(e) => setTahun(e.target.value)}
@@ -382,6 +390,9 @@ export function TargetFormModal({
         <div className="space-y-3 pt-1">
           <span className="block text-body-sm font-medium text-ink">
             Isian Bukti (dinamis)
+            <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+              *
+            </span>
           </span>
 
           <div className="space-y-2.5">

@@ -171,41 +171,43 @@ export function KaprodiTicketList({ userFullName }: KaprodiTicketListProps) {
         </div>
 
         {/* Filters + Create Button */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 flex-1">
-            <Select
-              id="kaprodi-status-select"
-              label="Status"
-              size="filter"
-              value={activeTab}
-              onChange={(e) =>
-                setActiveTab(e.target.value as "ALL" | StatusTiketType)
-              }
-              className="min-w-[160px]"
-              options={STATUS_TABS.map((tab) => ({
-                value: tab.key,
-                label: tab.label,
-              }))}
-            />
+        <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 flex-1">
+            <div className="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex sm:items-center sm:gap-3">
+              <Select
+                id="kaprodi-status-select"
+                label="Status"
+                size="filter"
+                value={activeTab}
+                onChange={(e) =>
+                  setActiveTab(e.target.value as "ALL" | StatusTiketType)
+                }
+                className="w-full min-w-0 sm:w-auto sm:min-w-[160px]"
+                options={STATUS_TABS.map((tab) => ({
+                  value: tab.key,
+                  label: tab.label,
+                }))}
+              />
 
-            <Select
-              id="kaprodi-dosen-select"
-              label="Dosen"
-              size="filter"
-              isLoading={isLoading}
-              value={dosenFilter}
-              onChange={(e) => setDosenFilter(e.target.value)}
-              className="min-w-[190px]"
-              options={[
-                { value: "ALL", label: "Semua dosen" },
-                ...dosenOptions.map((d) => ({
-                  value: d.id,
-                  label: d.namaLengkap,
-                })),
-              ]}
-            />
+              <Select
+                id="kaprodi-dosen-select"
+                label="Dosen"
+                size="filter"
+                isLoading={isLoading}
+                value={dosenFilter}
+                onChange={(e) => setDosenFilter(e.target.value)}
+                className="w-full min-w-0 sm:w-auto sm:min-w-[190px]"
+                options={[
+                  { value: "ALL", label: "Semua dosen" },
+                  ...dosenOptions.map((d) => ({
+                    value: d.id,
+                    label: d.namaLengkap,
+                  })),
+                ]}
+              />
+            </div>
 
-            <div className="flex flex-col rounded-2xl border border-border-soft bg-card px-4 py-1.5 min-w-[240px] flex-1 max-w-sm transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+            <div className="flex flex-col rounded-2xl border border-border-soft bg-card px-4 py-1.5 w-full min-w-0 sm:min-w-[240px] sm:flex-1 sm:max-w-sm transition-all duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
               <label
                 htmlFor="kaprodi-search-input"
                 className="text-[11px] text-ink-muted"
@@ -223,15 +225,15 @@ export function KaprodiTicketList({ userFullName }: KaprodiTicketListProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             {dosenFilter !== "ALL" && (
               <a
                 href={`/api/skp/rencana-pdf?dosenId=${encodeURIComponent(dosenFilter)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border-default bg-card px-4 text-body-sm font-semibold text-ink hover:bg-primary-50 hover:text-brand transition-colors"
+                className="inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-2xl border border-border-default bg-card px-4 text-body-sm font-semibold text-ink hover:bg-primary-50 hover:text-brand transition-colors"
               >
-                <FileDown className="h-4 w-4" />
+                <FileDown className="h-4 w-4 shrink-0" />
                 <span>Rencana SKP (PDF)</span>
               </a>
             )}
@@ -241,18 +243,18 @@ export function KaprodiTicketList({ userFullName }: KaprodiTicketListProps) {
                   type="button"
                   disabled={isCheckingPerilaku}
                   onClick={handleEvaluasiPdfClick}
-                  className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border-default bg-card px-4 text-body-sm font-semibold text-ink hover:bg-primary-50 hover:text-brand transition-colors cursor-pointer disabled:opacity-60"
+                  className="inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-2xl border border-border-default bg-card px-4 text-body-sm font-semibold text-ink hover:bg-primary-50 hover:text-brand transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  <FileDown className="h-4 w-4" />
+                  <FileDown className="h-4 w-4 shrink-0" />
                   <span>Evaluasi SKP (PDF)</span>
                 </button>
                 {perilakuStatus?.hasEvaluated && (
                   <button
                     type="button"
                     onClick={() => setPerilakuModalMode("editOnly")}
-                    className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border-default bg-card px-3.5 text-body-sm font-semibold text-ink-muted hover:bg-primary-50 hover:text-brand transition-colors cursor-pointer"
+                    className="inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-2xl border border-border-default bg-card px-3.5 text-body-sm font-semibold text-ink-muted hover:bg-primary-50 hover:text-brand transition-colors cursor-pointer"
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3.5 w-3.5 shrink-0" />
                     <span>Ubah Perilaku Kerja</span>
                   </button>
                 )}
@@ -262,15 +264,16 @@ export function KaprodiTicketList({ userFullName }: KaprodiTicketListProps) {
                 href="/api/skp/matriks-pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border-default bg-card px-4 text-body-sm font-semibold text-ink hover:bg-primary-50 hover:text-brand transition-colors"
+                className="inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-2xl border border-border-default bg-card px-4 text-body-sm font-semibold text-ink hover:bg-primary-50 hover:text-brand transition-colors"
               >
-                <FileDown className="h-4 w-4" />
+                <FileDown className="h-4 w-4 shrink-0" />
                 <span>Matriks Peran Hasil (PDF)</span>
               </a>
             )}
             <Button
               variant="primary"
               size="md"
+              className="w-full sm:w-auto"
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={() => setCreateOpen(true)}
             >

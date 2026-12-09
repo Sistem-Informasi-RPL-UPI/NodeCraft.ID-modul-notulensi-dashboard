@@ -590,7 +590,7 @@ export function ArsipRapatDetailView({
         size="lg"
         footer={
           lightboxPhoto ? (
-            <>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
               <Button
                 variant="outline"
                 size="md"
@@ -606,7 +606,7 @@ export function ArsipRapatDetailView({
                 <Download className="h-4 w-4" />
                 <span>Unduh Foto</span>
               </a>
-            </>
+            </div>
           ) : undefined
         }
       >

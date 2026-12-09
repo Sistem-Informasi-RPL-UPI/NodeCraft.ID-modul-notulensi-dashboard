@@ -517,7 +517,7 @@ export function SsoClientsManager({
         title={modalMode === "create" ? "Modul SSO Baru" : "Edit Modul SSO"}
         size="lg"
         footer={
-          <>
+          <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
             <Button
               variant="ghost"
               onClick={() => setModalMode(null)}
@@ -533,7 +533,7 @@ export function SsoClientsManager({
             >
               Simpan
             </Button>
-          </>
+          </div>
         }
       >
         <form

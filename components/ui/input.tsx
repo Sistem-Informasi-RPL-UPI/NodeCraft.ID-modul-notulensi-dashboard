@@ -23,6 +23,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   helperText?: string;
   isLoading?: boolean;
+  isRequired?: boolean;
   leftIcon?: ReactNode;
   rightElement?: ReactNode;
 }
@@ -47,6 +48,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       type,
       disabled,
       required,
+      isRequired,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       ...props
@@ -63,6 +65,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         />
       );
     }
+    const isFieldRequired = Boolean(required || isRequired);
     return (
       <TextField
         fullWidth
@@ -70,7 +73,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         type={type}
         isInvalid={Boolean(error)}
         isDisabled={disabled}
-        isRequired={required}
+        isRequired={isFieldRequired}
         aria-label={ariaLabel ?? (!label ? (props.placeholder || name || "Input") : undefined)}
         aria-labelledby={ariaLabelledBy}
         className="flex w-full flex-col gap-1.5"
@@ -80,6 +83,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             className={cn("text-body-sm font-medium text-ink", labelClassName)}
           >
             {label}
+            {isFieldRequired && (
+              <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+                *
+              </span>
+            )}
           </Label>
         )}
         <div className="relative flex items-center">

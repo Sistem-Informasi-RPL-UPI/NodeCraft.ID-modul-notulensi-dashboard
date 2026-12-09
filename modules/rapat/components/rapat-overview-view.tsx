@@ -14,7 +14,16 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isPrivilegedRole, type UserRole } from "@/config/roles";
-import { Button, Card, ErrorState, Skeleton, StatCard, StatusChip, UangBadge } from "@/components/ui";
+import {
+  Button,
+  Card,
+  ErrorState,
+  Select,
+  Skeleton,
+  StatCard,
+  StatusChip,
+  UangBadge,
+} from "@/components/ui";
 import { getErrorMessage } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { useRapatList } from "../hooks/use-rapat";
@@ -58,6 +67,7 @@ export function RapatOverviewView({
   const { data, isLoading, isError, error, refetch } = useRapatList();
   const [createAgendaOpen, setCreateAgendaOpen] = useState(false);
   const [editingRapat, setEditingRapat] = useState<RapatItem | null>(null);
+  const [selectedTodayRapatId, setSelectedTodayRapatId] = useState<string>("");
 
   const rapatList = useMemo(() => data?.data ?? [], [data?.data]);
   const userOptions = useMemo(
@@ -67,17 +77,50 @@ export function RapatOverviewView({
 
   const isKaprodiOrAdmin = isPrivilegedRole(userRole);
 
-  const activeRapat = useMemo(
-    () =>
-      rapatList.find((r) => r.statusRapat === "Berlangsung") ?? rapatList[0],
-    [rapatList],
-  );
-
   const now = useMemo(() => new Date(), []);
   const stats = useMemo(
     () => buildOverviewStats(rapatList, userId, now),
     [rapatList, userId, now],
   );
+  const hasTodayRapat = stats.todayRapat.length > 0;
+
+  const activeRapat = useMemo(() => {
+    if (stats.todayRapat.length > 0) {
+      if (selectedTodayRapatId) {
+        const picked = stats.todayRapat.find(
+          (r) => r.id === selectedTodayRapatId,
+        );
+        if (picked) return picked;
+      }
+      return (
+        stats.todayRapat.find((r) => r.statusRapat === "Berlangsung") ??
+        stats.todayRapat[0]
+      );
+    }
+
+    // Jika tidak ada rapat hari ini, pilih rapat paling baru yang sudah terjadi (tanggal <= hari ini)
+    const endOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      23,
+      59,
+      59,
+      999,
+    ).getTime();
+
+    const pastOrToday = rapatList
+      .filter((r) => {
+        const ts = new Date(r.tanggal).getTime();
+        return !Number.isNaN(ts) && ts <= endOfToday;
+      })
+      .sort(
+        (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime(),
+      );
+
+    return pastOrToday[0] ?? rapatList[0];
+  }, [rapatList, stats.todayRapat, selectedTodayRapatId, now]);
+
   const agendaList = isKaprodiOrAdmin ? stats.todayRapat : stats.weekRapat;
 
   if (isLoading) {
@@ -450,14 +493,34 @@ export function RapatOverviewView({
 
           <Card className="p-6 space-y-4">
             <h3 className="font-heading text-h6 font-bold text-ink">
-              {isKaprodiOrAdmin ? "Presensi Hari Ini" : "Presensi Saya"}
+              {isKaprodiOrAdmin
+                ? hasTodayRapat
+                  ? "Presensi Hari Ini"
+                  : "Presensi Rapat Terakhir"
+                : "Presensi Saya"}
             </h3>
 
-            <p className="text-center text-body-sm text-ink-muted">
-              {isKaprodiOrAdmin
-                ? (activeRapat?.judulRapat ?? "Belum ada rapat")
-                : `Rapat ${formatMonthLabel(now)}`}
-            </p>
+            {isKaprodiOrAdmin && stats.todayRapat.length > 1 ? (
+              <Select
+                id="presensi-rapat-hari-ini"
+                label="Pilih rapat hari ini"
+                size="filter"
+                value={activeRapat?.id ?? ""}
+                onChange={(e) => setSelectedTodayRapatId(e.target.value)}
+                options={stats.todayRapat.map((r) => ({
+                  value: r.id,
+                  label: r.judulRapat,
+                }))}
+              />
+            ) : (
+              <p className="text-center text-body-sm text-ink-muted">
+                {isKaprodiOrAdmin
+                  ? activeRapat
+                    ? `${activeRapat.judulRapat} · ${formatShortDate(activeRapat.tanggal)}`
+                    : "Belum ada rapat"
+                  : `Rapat ${formatMonthLabel(now)}`}
+              </p>
+            )}
 
             {/* Ring Chart */}
             <div className="flex justify-center py-2">
@@ -496,10 +559,18 @@ export function RapatOverviewView({
               </div>
             </div>
 
-            {activeRapat && (
-              <Link href={`/rapat/${activeRapat.id}`} className="block">
+            {isKaprodiOrAdmin ? (
+              activeRapat && (
+                <Link href={`/rapat/${activeRapat.id}`} className="block">
+                  <Button variant="accent" size="md" fullWidth>
+                    Lihat Daftar Hadir
+                  </Button>
+                </Link>
+              )
+            ) : (
+              <Link href="/arsip" className="block">
                 <Button variant="accent" size="md" fullWidth>
-                  {isKaprodiOrAdmin ? "Lihat Daftar Hadir" : "Riwayat Presensi"}
+                  Riwayat Presensi
                 </Button>
               </Link>
             )}

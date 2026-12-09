@@ -7,6 +7,12 @@ import { formatZodError, getErrorMessage } from "@/lib/http";
 import { validateAndSanitizeForm } from "@/lib/security-client";
 import { cn } from "@/lib/utils";
 import { useEvaluateTicket } from "../hooks/use-tickets";
+import {
+  formatTargetQuantity,
+  formatThousandsId,
+  isRupiahSatuan,
+  stripNonDigits,
+} from "../satuan";
 import { evaluateTiketSchema } from "../schemas/tiket.schema";
 import {
   RATING_EKSPEKTASI_META,
@@ -51,17 +57,26 @@ export function EvaluasiSkpCard({
 }: EvaluasiSkpCardProps) {
   const evaluateMutation = useEvaluateTicket(ticket.id);
 
+  const initialRealisasi = ticket.realisasiKuantitas ?? ticket.progresSubmisiCount;
   const [realisasi, setRealisasi] = useState<string>(() =>
-    String(ticket.realisasiKuantitas ?? ticket.progresSubmisiCount),
+    String(initialRealisasi),
   );
-  const [ratingOverride, setRatingOverride] = useState<string>(
-    () => ticket.ratingEkspektasi ?? "AUTO",
-  );
+  const [ratingOverride, setRatingOverride] = useState<string>(() => {
+    if (!ticket.ratingEkspektasi) return "AUTO";
+    const autoInitial = recommendRating(
+      initialRealisasi,
+      ticket.kuantitasDitugaskan,
+    );
+    return ticket.ratingEkspektasi === autoInitial
+      ? "AUTO"
+      : ticket.ratingEkspektasi;
+  });
   const [umpanBalik, setUmpanBalik] = useState<string>(
     () => ticket.umpanBalikKaprodi ?? "",
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  const isRupiah = isRupiahSatuan(ticket.satuan);
   const numericRealisasi = Number.isFinite(Number(realisasi))
     ? Math.max(0, Math.trunc(Number(realisasi)))
     : 0;
@@ -91,7 +106,10 @@ export function EvaluasiSkpCard({
     const parsed = evaluateTiketSchema.safeParse(sanitized);
     if (!parsed.success) {
       setFieldErrors(formatZodError(parsed.error));
-      alertToast.error("Periksa kembali isian yang ditandai.");
+      alertToast.error(
+        parsed.error.issues[0]?.message ??
+          "Periksa kembali isian yang ditandai.",
+      );
       return;
     }
 
@@ -173,12 +191,19 @@ export function EvaluasiSkpCard({
         )
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+          <p className="text-[12px] text-ink-muted">
+            Hasil evaluasi ini otomatis masuk ke rekap{" "}
+            <strong className="text-ink">PDF Evaluasi Kinerja SKP</strong> dosen.
+          </p>
+
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-3 text-[12px]">
             <span className="text-ink-muted">
               Target:{" "}
               <strong className="text-ink">
-                {ticket.kuantitasDitugaskan.toLocaleString("id-ID")}{" "}
-                {ticket.satuan}
+                {formatTargetQuantity(
+                  ticket.kuantitasDitugaskan,
+                  ticket.satuan,
+                )}
               </strong>
             </span>
             <span
@@ -192,15 +217,37 @@ export function EvaluasiSkpCard({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              name="realisasiKuantitas"
-              type="number"
-              min={0}
-              label={`Realisasi (${ticket.satuan})`}
-              value={realisasi}
-              onChange={(e) => setRealisasi(e.target.value)}
-              error={fieldErrors.realisasiKuantitas}
-            />
+            {isRupiah ? (
+              <Input
+                name="realisasiKuantitas"
+                type="text"
+                inputMode="numeric"
+                label="Realisasi (Rp)"
+                required
+                placeholder="Rp 0"
+                value={realisasi ? `Rp ${formatThousandsId(realisasi)}` : ""}
+                onChange={(e) => {
+                  setRealisasi(stripNonDigits(e.target.value));
+                  setRatingOverride("AUTO");
+                }}
+                error={fieldErrors.realisasiKuantitas}
+              />
+            ) : (
+              <Input
+                name="realisasiKuantitas"
+                type="text"
+                inputMode="numeric"
+                label={`Realisasi (${ticket.satuan})`}
+                required
+                placeholder="0"
+                value={realisasi}
+                onChange={(e) => {
+                  setRealisasi(stripNonDigits(e.target.value));
+                  setRatingOverride("AUTO");
+                }}
+                error={fieldErrors.realisasiKuantitas}
+              />
+            )}
 
             <Select
               id="evaluasi-rating-ekspektasi"
@@ -224,6 +271,7 @@ export function EvaluasiSkpCard({
           <TextArea
             id="evaluasi-umpan-balik"
             label="Umpan Balik Berkelanjutan Kaprodi"
+            required
             size="sm"
             rows={3}
             placeholder="Contoh: Kaprodi: ybs telah membimbing 12 dari 15 mahasiswa berprestasi; perlu peningkatan pendampingan di semester berikutnya."

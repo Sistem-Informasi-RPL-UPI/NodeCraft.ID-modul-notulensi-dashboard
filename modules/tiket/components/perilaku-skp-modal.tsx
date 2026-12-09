@@ -206,6 +206,7 @@ export function PerilakuSkpModal({
                     <Select
                       id={`perilaku-rating-${aspect.key}`}
                       label="Penilaian (1-3)"
+                      required
                       value={current.rating}
                       onChange={(e) =>
                         updateItem(aspect.key, {
@@ -223,6 +224,7 @@ export function PerilakuSkpModal({
                 <TextArea
                   id={`perilaku-umpan-balik-${aspect.key}`}
                   label="Umpan Balik Berkelanjutan Berdasarkan"
+                  required
                   size="sm"
                   rows={2}
                   placeholder={`Contoh: ybs sudah menunjukkan perilaku ${aspect.aspek.toLowerCase()} sesuai ekspektasi.`}

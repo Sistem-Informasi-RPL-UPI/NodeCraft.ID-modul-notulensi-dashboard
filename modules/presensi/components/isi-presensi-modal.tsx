@@ -164,7 +164,7 @@ export function IsiPresensiModal({
       subtitle="Konfirmasi kehadiran Anda pada rapat"
       size="md"
       footer={
-        <>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
           <Button
             variant="outline"
             size="md"
@@ -183,7 +183,7 @@ export function IsiPresensiModal({
           >
             Konfirmasi Kehadiran
           </Button>
-        </>
+        </div>
       }
     >
       <div className="space-y-4">

@@ -222,7 +222,7 @@ export function CreateAgendaModal({
         }
         size="lg"
         footer={
-          <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             <Button
               variant="outline"
               size="md"
@@ -242,19 +242,20 @@ export function CreateAgendaModal({
             >
               {isEditing ? "Simpan Perubahan" : "Simpan & Kirim Undangan"}
             </Button>
-          </>
+          </div>
         }
       >
         <div className="space-y-4">
           <Input
             label="Judul Rapat"
+            required
             value={judulRapat}
             onChange={(e) => setJudulRapat(e.target.value)}
             placeholder="Evaluasi Kinerja Dosen Semester Ganjil"
           />
 
           <Input
-            label="Nomor Surat"
+            label="Nomor Surat (opsional)"
             value={nomorSurat}
             onChange={(e) => setNomorSurat(e.target.value)}
             placeholder="360/UN40.C1.4.4/JM.01.03/2026"
@@ -264,18 +265,21 @@ export function CreateAgendaModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <DatePicker
               label="Tanggal"
+              required
               value={tanggal}
               onChange={(e) => setTanggal(e.target.value)}
             />
             <Input
               label="Mulai"
               type="time"
+              required
               value={waktuMulai}
               onChange={(e) => setWaktuMulai(e.target.value)}
             />
             <Input
               label="Selesai"
               type="time"
+              required
               value={waktuSelesai}
               onChange={(e) => setWaktuSelesai(e.target.value)}
             />
@@ -310,6 +314,7 @@ export function CreateAgendaModal({
 
           <Input
             label="Lokasi"
+            required
             value={lokasi}
             onChange={(e) => setLokasi(e.target.value)}
             placeholder="Ruang Sidang B"
@@ -323,6 +328,9 @@ export function CreateAgendaModal({
                 className="text-body-sm font-semibold text-ink"
               >
                 Peserta Rapat ({selectedPeserta.length} dipilih)
+                <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+                  *
+                </span>
               </label>
               <div className="flex items-center gap-2">
                 {selectedPeserta.length < userOptions.length && (
@@ -417,6 +425,7 @@ export function CreateAgendaModal({
             <Select
               id="select-notulis-rapat"
               label="Notulis"
+              required
               labelClassName="font-semibold"
               isLoading={isLoadingUsers || userOptions.length === 0}
               disabled={selectedPeserta.length === 0}

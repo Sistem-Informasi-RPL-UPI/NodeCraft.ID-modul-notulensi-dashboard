@@ -13,6 +13,7 @@ const PROTECTED_PREFIXES = [
   "/tiket",
   "/rapat",
   "/arsip",
+  "/profil",
 ];
 
 export function isProtectedPath(pathname: string): boolean {
@@ -61,5 +62,6 @@ export const config = {
     "/tiket/:path*",
     "/rapat/:path*",
     "/arsip/:path*",
+    "/profil/:path*",
   ],
 };

@@ -38,6 +38,7 @@ export interface SelectProps {
   helperText?: string;
   disabled?: boolean;
   required?: boolean;
+  isRequired?: boolean;
   isLoading?: boolean;
   size?: "sm" | "md" | "filter";
   leftIcon?: ReactNode;
@@ -66,6 +67,7 @@ export function Select({
   helperText,
   disabled,
   required,
+  isRequired,
   isLoading,
   size = "md",
   leftIcon,
@@ -99,6 +101,8 @@ export function Select({
     .filter((opt) => opt.disabled)
     .map((opt) => opt.value);
 
+  const isFieldRequired = Boolean(required || isRequired);
+
   if (size === "filter") {
     return (
       <HeroSelect
@@ -110,7 +114,7 @@ export function Select({
         onChange={handleSelectionChange}
         isInvalid={Boolean(error)}
         isDisabled={disabled}
-        isRequired={required}
+        isRequired={isFieldRequired}
         disabledKeys={disabledKeys}
         aria-label={ariaLabel ?? (!label ? placeholder : undefined)}
         className={cn(
@@ -172,7 +176,7 @@ export function Select({
       onChange={handleSelectionChange}
       isInvalid={Boolean(error)}
       isDisabled={disabled}
-      isRequired={required}
+      isRequired={isFieldRequired}
       disabledKeys={disabledKeys}
       aria-label={ariaLabel ?? (!label ? placeholder : undefined)}
       className={cn("flex flex-col gap-1.5", !isCustomWidth && "w-full", className)}
@@ -182,6 +186,11 @@ export function Select({
           className={cn("text-body-sm font-medium text-ink", labelClassName)}
         >
           {label}
+          {isFieldRequired && (
+            <span aria-hidden="true" className="ml-0.5 text-danger-ink">
+              *
+            </span>
+          )}
         </Label>
       )}
       <HeroSelect.Trigger

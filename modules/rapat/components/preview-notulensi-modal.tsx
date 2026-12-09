@@ -135,7 +135,7 @@ export function PreviewNotulensiModal({
       subtitle="Format resmi Program Studi Rekayasa Perangkat Lunak UPI Cibiru"
       size="lg"
       footer={
-        <>
+        <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
           <Button variant="outline" size="md" onClick={onClose}>
             Tutup
           </Button>
@@ -151,12 +151,12 @@ export function PreviewNotulensiModal({
           <a
             href={pdfDownloadUrl}
             download
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-body-sm font-bold text-white hover:bg-primary-700 transition-colors"
+            className="inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-body-sm font-bold text-white hover:bg-primary-700 transition-colors"
           >
             <Download className="h-4 w-4" />
             <span>Unduh PDF Notulensi</span>
           </a>
-        </>
+        </div>
       }
     >
       <div className="space-y-4">

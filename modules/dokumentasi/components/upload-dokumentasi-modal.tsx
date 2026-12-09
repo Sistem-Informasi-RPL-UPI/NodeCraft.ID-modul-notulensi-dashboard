@@ -158,7 +158,7 @@ export function UploadDokumentasiModal({
       subtitle="1 foto per peserta · mengunggah ulang akan mengganti foto sebelumnya"
       size="lg"
       footer={
-        <>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
           <Button
             variant="outline"
             size="md"
@@ -180,7 +180,7 @@ export function UploadDokumentasiModal({
               ? "Simpan Perubahan Foto"
               : "Simpan Foto ke Arsip"}
           </Button>
-        </>
+        </div>
       }
     >
       <div className="space-y-4">

@@ -37,6 +37,8 @@ export function Sidebar({ role, fullName, onLogout }: SidebarProps) {
   const pathname = usePathname();
   const navItems = getNavigationForRole(role);
   const initials = getInitials(fullName);
+  const isProfileActive =
+    pathname === "/profil" || pathname.startsWith("/profil/");
 
   return (
     <aside
@@ -92,12 +94,19 @@ export function Sidebar({ role, fullName, onLogout }: SidebarProps) {
           </Link>
         )}
 
-        <div
-          title={`${fullName} (${role})`}
-          className="mt-1 flex h-12 w-12 items-center justify-center rounded-full bg-secondary font-heading text-body-md font-bold text-on-secondary select-none"
+        <Link
+          href="/profil"
+          title={`Profil Saya · ${fullName} (${role})`}
+          aria-label="Profil Saya"
+          aria-current={isProfileActive ? "page" : undefined}
+          className={cn(
+            "mt-1 flex h-12 w-12 items-center justify-center rounded-full bg-secondary font-heading text-body-md font-bold text-on-secondary select-none transition-all hover:ring-2 hover:ring-primary/50 hover:ring-offset-2 hover:ring-offset-card",
+            isProfileActive &&
+              "ring-2 ring-primary ring-offset-2 ring-offset-card shadow-sm",
+          )}
         >
           {initials}
-        </div>
+        </Link>
       </div>
     </aside>
   );
