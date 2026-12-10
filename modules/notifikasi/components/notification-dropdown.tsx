@@ -226,7 +226,7 @@ export function NotificationDropdown({
             </div>
           )}
 
-          <div className="mt-3 pt-1">
+          {/* <div className="mt-3 pt-1">
             <button
               type="button"
               onClick={() => setShowAll((prev) => !prev)}
@@ -236,7 +236,7 @@ export function NotificationDropdown({
                 ? "Tampilkan lebih sedikit"
                 : "Lihat semua notifikasi"}
             </button>
-          </div>
+          </div> */}
         </div>
       ) : null}
     </div>
