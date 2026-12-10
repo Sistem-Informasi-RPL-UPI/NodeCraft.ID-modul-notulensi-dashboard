@@ -9,7 +9,25 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "out", "build"],
+    exclude: ["node_modules", ".next", "out", "build", "e2e/**"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "json-summary"],
+      reportsDirectory: "./coverage",
+      include: [
+        "lib/**/*.{ts,tsx}",
+        "config/**/*.{ts,tsx}",
+        "modules/**/*.{ts,tsx}",
+        "components/**/*.{ts,tsx}",
+        "proxy.ts",
+      ],
+      exclude: [
+        "**/__tests__/**",
+        "**/*.{test,spec}.{ts,tsx}",
+        "**/types.ts",
+        "**/index.ts",
+      ],
+    },
   },
   resolve: {
     alias: {
