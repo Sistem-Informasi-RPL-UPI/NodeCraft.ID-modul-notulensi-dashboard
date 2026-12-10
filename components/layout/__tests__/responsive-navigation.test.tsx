@@ -26,11 +26,14 @@ describe("Responsive Mobile & Tablet Navigation", () => {
       });
       expect(aside.className).toContain("hidden");
       expect(aside.className).toContain("lg:flex");
+
+      const profileLink = screen.getByRole("link", { name: "Profil Saya" });
+      expect(profileLink).toHaveAttribute("href", "/profil");
     });
   });
 
   describe("Topbar (Sticky Navbar Component)", () => {
-    it("memiliki class 'sticky top-0 z-30' untuk navbar sticky di mobile dan tablet", () => {
+    it("memiliki class 'sticky top-0 z-40' untuk navbar sticky di mobile dan tablet", () => {
       render(
         <Topbar
           fullName="Dr. Iqbal Al-Farisi"
@@ -42,7 +45,7 @@ describe("Responsive Mobile & Tablet Navigation", () => {
       const header = screen.getByRole("banner");
       expect(header.className).toContain("sticky");
       expect(header.className).toContain("top-0");
-      expect(header.className).toContain("z-30");
+      expect(header.className).toContain("z-40");
     });
 
     it("memiliki tombol trigger hamburger menu yang tersembunyi di desktop (lg:hidden)", () => {
@@ -77,9 +80,13 @@ describe("Responsive Mobile & Tablet Navigation", () => {
         />,
       );
 
-      // Pastikan nama dan badge role tampil di header drawer
+      // Pastikan nama dan badge role tampil di header drawer serta mengarah ke /profil
       expect(screen.getByText("Dr. Iqbal Al-Farisi, M.Kom.")).toBeDefined();
       expect(screen.getByText("SACIBIRU RPL")).toBeDefined();
+      const mobileProfileLink = screen.getByRole("link", {
+        name: "Lihat Profil Saya",
+      });
+      expect(mobileProfileLink).toHaveAttribute("href", "/profil");
 
       // Pastikan menu navigasi tampil
       expect(screen.getByText("Dashboard Kinerja")).toBeDefined();
