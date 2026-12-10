@@ -18,10 +18,10 @@ test.describe("Halaman Profil Saya & Status Error 404 (E2E)", () => {
     await expect(page.getByText(E2E_ACCOUNTS.Kaprodi.email)).toBeVisible();
 
     // Uji preferensi tema Gelap -> Terang
-    await page.getByRole("button", { name: /Gelap/i }).click();
+    await page.getByRole("button", { name: "Gelap", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-    await page.getByRole("button", { name: /Terang/i }).click();
+    await page.getByRole("button", { name: "Terang", exact: true }).click();
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
   });
 

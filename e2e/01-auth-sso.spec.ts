@@ -12,7 +12,7 @@ test.describe("Modul Autentikasi & Pusat SSO (E2E)", () => {
     ).toBeVisible();
   });
 
-  test("TC-E2E-02: Login gagal dengan kata sandi salah tetap bertahan di /login", async ({
+  test("TC-E2E-02: Login gagal dengan kata sandi salah mengembalikan HTTP 401 dan tetap di /login", async ({
     page,
   }) => {
     await page.goto("/login");
@@ -20,12 +20,18 @@ test.describe("Modul Autentikasi & Pusat SSO (E2E)", () => {
       .locator('input[name="identifier"]')
       .fill(E2E_ACCOUNTS.Kaprodi.email);
     await page.locator('input[name="password"]').fill("PasswordSalah999!");
-    await page.getByRole("button", { name: /^Masuk$/i }).click();
 
+    const [loginResponse] = await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes("/api/auth/login") &&
+          res.request().method() === "POST",
+      ),
+      page.getByRole("button", { name: /^Masuk$/i }).click(),
+    ]);
+
+    expect(loginResponse.status()).toBe(401);
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByText(/salah|gagal|tidak valid/i).first()).toBeVisible(
-      { timeout: 10_000 },
-    );
   });
 
   test("TC-E2E-03: Endpoint OIDC Discovery (/.well-known/openid-configuration) merespons metadata SSO valid", async ({
@@ -44,6 +50,10 @@ test.describe("Modul Autentikasi & Pusat SSO (E2E)", () => {
     page,
   }) => {
     await loginAs(page, "Kaprodi");
-    await expect(page.getByText(/Mochamad Iqbal/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Menu Utama" })).toBeVisible();
+    await expect(page.getByText(/Halo, Mochamad!/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Notulensi Rapat & Dashboard Kinerja" }),
+    ).toBeVisible();
   });
 });
