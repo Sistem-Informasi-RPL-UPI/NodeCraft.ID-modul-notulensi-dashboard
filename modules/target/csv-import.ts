@@ -47,12 +47,13 @@ function splitCsvLine(line: string, delimiter: string): string[] {
   return cells;
 }
 
-function normalizeKategori(raw: string | undefined): KategoriTargetType {
+function normalizeKategori(raw: string | undefined): KategoriTargetType | null {
   const upper = (raw ?? "").trim().toUpperCase();
+  if (!upper) return "IKU";
   if ((KATEGORI_TARGET_VALUES as readonly string[]).includes(upper)) {
     return upper as KategoriTargetType;
   }
-  return "IKU";
+  return null;
 }
 
 function normalizeJenisHasil(raw: string | undefined): JenisHasilSkpType {
@@ -121,23 +122,66 @@ export function parseMasterTargetCsv(csvText: string): ParsedCsvRow[] {
   const idxBukti = colIndex(["isian_bukti", "format_bukti", "bukti"]);
 
   const results: ParsedCsvRow[] = [];
+  const seenCodes = new Set<string>();
 
   for (let i = 1; i < rawLines.length; i += 1) {
     const cols = splitCsvLine(rawLines[i], delimiter);
     const get = (idx: number) => (idx >= 0 ? (cols[idx] ?? "").trim() : "");
 
     const rawKode = get(idxKode);
-    const rawKuantitas = get(idxKuantitas).replace(/[^0-9]/g, "");
+    const normalizedCode = rawKode.toUpperCase();
+    const rawKategori = get(idxKategori);
+    const kategori = normalizeKategori(rawKategori);
+    const rawKuantitasStr = get(idxKuantitas);
     const rawTahun = get(idxTahun) || String(new Date().getFullYear());
+
+    // DEF-26: Deteksi duplikasi kode target dalam satu file CSV
+    if (normalizedCode && seenCodes.has(normalizedCode)) {
+      results.push({
+        rowNumber: i + 1,
+        rawKode,
+        error: `Kode target "${rawKode}" duplikat di dalam berkas CSV.`,
+      });
+      continue;
+    }
+
+    // DEF-25: Tolak kategori tak dikenal (mis. 'XYZ') dan kuantitas desimal/negatif (1.5, -3, 10,5)
+    if (!kategori) {
+      results.push({
+        rowNumber: i + 1,
+        rawKode: rawKode || `(Baris ${i + 1})`,
+        error: `Kategori "${rawKategori}" tidak valid (gunakan IKU, IKK, IKF, atau IKP).`,
+      });
+      continue;
+    }
+
+    if (!/^\d+$/.test(rawKuantitasStr) || Number(rawKuantitasStr) < 1) {
+      results.push({
+        rowNumber: i + 1,
+        rawKode: rawKode || `(Baris ${i + 1})`,
+        error: `Kuantitas "${rawKuantitasStr || "-"}" harus berupa bilangan bulat positif (>= 1).`,
+      });
+      continue;
+    }
+
+    // DEF-26: Validasi tahun ramah pengguna (hindari pesan mentah Zod NaN)
+    if (!/^\d{4}$/.test(rawTahun)) {
+      results.push({
+        rowNumber: i + 1,
+        rawKode: rawKode || `(Baris ${i + 1})`,
+        error: `Tahun "${rawTahun}" harus berupa angka 4 digit (contoh: 2026).`,
+      });
+      continue;
+    }
 
     const candidate = {
       kodeTarget: rawKode,
-      kategori: normalizeKategori(get(idxKategori)),
+      kategori,
       jenisHasil: normalizeJenisHasil(get(idxJenis)),
       namaTarget: get(idxNama),
       deskripsiIndikator: get(idxDeskripsi) || undefined,
       targetNarasi: get(idxTargetNarasi) || undefined,
-      kuantitasTotal: rawKuantitas ? Number(rawKuantitas) : NaN,
+      kuantitasTotal: Number(rawKuantitasStr),
       satuan: get(idxSatuan) || "Kegiatan",
       tahun: Number(rawTahun),
       formatBukti: parseBuktiFields(get(idxBukti)),
@@ -145,16 +189,21 @@ export function parseMasterTargetCsv(csvText: string): ParsedCsvRow[] {
 
     const parsed = masterTargetSchema.safeParse(candidate);
     if (parsed.success) {
+      if (normalizedCode) seenCodes.add(normalizedCode);
       results.push({
         rowNumber: i + 1,
         rawKode,
         input: parsed.data,
       });
     } else {
+      const rawMsg = parsed.error.issues[0]?.message ?? "Data tidak valid.";
+      const friendlyMsg = /received NaN|expected number/i.test(rawMsg)
+        ? "Nilai numerik tidak valid. Periksa kolom kuantitas dan tahun."
+        : rawMsg;
       results.push({
         rowNumber: i + 1,
         rawKode: rawKode || `(Baris ${i + 1})`,
-        error: parsed.error.issues[0]?.message ?? "Data tidak valid.",
+        error: friendlyMsg,
       });
     }
   }

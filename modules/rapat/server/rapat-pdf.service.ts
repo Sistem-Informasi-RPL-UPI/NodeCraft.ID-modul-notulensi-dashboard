@@ -486,11 +486,14 @@ export async function generateDaftarHadirPdf(
   // Baris 1 selalu Kaprodi RPL resmi (M. Iqbal Ardimansyah, S.T., M.Kom.),
   // diikuti peserta undangan lainnya (tanpa duplikasi Kaprodi), peserta tambahan,
   // lalu 2 baris kosong bernomor untuk peserta di luar undangan (mis. Direktur).
+  const isMainKaprodi = (p: { dosenNip?: string; dosenRole?: string }) =>
+    p.dosenNip ? p.dosenNip === kaprodi.nip : p.dosenRole === "Kaprodi";
+
   const rows: Array<{ no: number; nama: string }> = [
     { no: 1, nama: kaprodi.namaLengkap },
   ];
   rapat.peserta
-    .filter((p) => p.dosenRole !== "Kaprodi")
+    .filter((p) => !isMainKaprodi(p))
     .forEach((p) => {
       rows.push({ no: rows.length + 1, nama: p.dosenNama });
     });
@@ -743,8 +746,12 @@ export async function generateNotulensiPdf(
     }
   };
 
-  // Judul NOTULENSI RAPAT (Bold + Underline, center)
-  const titleText = "NOTULENSI RAPAT";
+  // Judul NOTULENSI RAPAT (Bold + Underline, center; tandai DRAF jika belum Final — DEF-08)
+  const isDraftNotulensi =
+    !rapat.notulensi || rapat.notulensi.statusNotulensi !== "Final";
+  const titleText = isDraftNotulensi
+    ? "NOTULENSI RAPAT (DRAF)"
+    : "NOTULENSI RAPAT";
   const titleSize = 12;
   const titleW = bold.widthOfTextAtSize(titleText, titleSize);
   const titleX = (A4_WIDTH - titleW) / 2;
@@ -761,9 +768,11 @@ export async function generateNotulensiPdf(
   const fontSize = 10.5;
   const lineH = 15;
   const colonX = MARGIN_X + 112;
+  const isMainKaprodiHeader = (p: { dosenNip?: string; dosenRole?: string }) =>
+    p.dosenNip ? p.dosenNip === kaprodi.nip : p.dosenRole === "Kaprodi";
   const totalWithExtra =
     1 +
-    rapat.peserta.filter((p) => p.dosenRole !== "Kaprodi").length +
+    rapat.peserta.filter((p) => !isMainKaprodiHeader(p)).length +
     (rapat.pesertaTambahan?.length ?? 0);
 
   const infoRows: Array<[string, string]> = [
@@ -960,7 +969,12 @@ export async function generateNotulensiPdf(
 
   y = drawAppendixHeader(page, y);
 
-  const kaprodiPeserta = rapat.peserta.find((p) => p.dosenRole === "Kaprodi");
+  const isMainKaprodi = (p: { dosenNip?: string; dosenRole?: string }) =>
+    p.dosenNip ? p.dosenNip === kaprodi.nip : p.dosenRole === "Kaprodi";
+
+  const kaprodiPeserta =
+    rapat.peserta.find((p) => isMainKaprodi(p)) ??
+    rapat.peserta.find((p) => p.dosenRole === "Kaprodi");
   const kaprodiKet = (() => {
     if (!kaprodiPeserta) return "Hadir (Pimpinan Rapat)";
     if (kaprodiPeserta.statusKehadiran === "Hadir") {
@@ -980,7 +994,7 @@ export async function generateNotulensiPdf(
     { no: 1, nama: kaprodi.namaLengkap, ket: kaprodiKet },
   ];
   rapat.peserta
-    .filter((p) => p.dosenRole !== "Kaprodi")
+    .filter((p) => p !== kaprodiPeserta)
     .forEach((p) => {
       const statusLabel = formatAttendanceStatusLabel(p.statusKehadiran);
       const ket = p.keteranganAbsen

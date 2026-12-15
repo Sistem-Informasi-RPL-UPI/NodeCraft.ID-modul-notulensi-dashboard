@@ -26,7 +26,7 @@ export async function runSeed(client: PrismaClient = prisma) {
   await client.master_target.deleteMany();
   await client.users.deleteMany();
 
-  // 1. Seed Users (1 Kaprodi + 7 Dosen Prodi RPL resmi, plus Admin, Staff Kaprodi, Mahasiswa, Admin SSO)
+  // 1. Seed Users (minimal 3 user untuk setiap role: Kaprodi, Dosen, Admin, Staff_Kaprodi, Mahasiswa, Admin_SSO)
   const kaprodi = await client.users.create({
     data: {
       nip: "920190219910328101",
@@ -38,6 +38,28 @@ export async function runSeed(client: PrismaClient = prisma) {
       password: passwordHash,
     },
   });
+
+  const additionalKaprodiData = [
+    {
+      nip: "198407122010121002",
+      nama_lengkap: "Dr. H. Asep Kurniawan, M.Pd.",
+      pangkat_golongan: "Penata Tk. I - III/d",
+      jabatan: "Ketua Program Studi PGSD Kampus Cibiru",
+      email: "kaprodi.pgsd@upi.edu",
+      role: "Kaprodi" as const,
+      password: passwordHash,
+    },
+    {
+      nip: "198611052014041001",
+      nama_lengkap: "Dr. Budi Santoso, S.T., M.T.",
+      pangkat_golongan: "Penata Tk. I - III/d",
+      jabatan: "Ketua Program Studi Teknik Komputer",
+      email: "kaprodi.tekkom@upi.edu",
+      role: "Kaprodi" as const,
+      password: passwordHash,
+    },
+  ];
+  await client.users.createMany({ data: additionalKaprodiData });
 
   const asyifa = await client.users.create({
     data: {
@@ -127,41 +149,122 @@ export async function runSeed(client: PrismaClient = prisma) {
     data: {
       nip: "199501102020121003",
       nama_lengkap: "Admin Prodi RPL",
+      jabatan: "Admin Program Studi RPL",
       email: "admin.rpl@upi.edu",
       role: "Admin",
       password: passwordHash,
     },
   });
 
-  await client.users.create({
-    data: {
+  const additionalNonLecturerUsersData = [
+    // Admin tambahan (total 3 Admin)
+    {
+      nip: "199308242019032002",
+      nama_lengkap: "Rina Marlina, S.Kom.",
+      pangkat_golongan: "Penata Muda - III/a",
+      jabatan: "Admin Akademik Prodi RPL",
+      email: "admin.akademik@upi.edu",
+      role: "Admin" as const,
+      password: passwordHash,
+    },
+    {
+      nip: "199104152018031006",
+      nama_lengkap: "Dedi Supriatna, A.Md.",
+      pangkat_golongan: "Pengatur Tk. I - II/d",
+      jabatan: "Admin Tata Usaha Prodi RPL",
+      email: "admin.tu@upi.edu",
+      role: "Admin" as const,
+      password: passwordHash,
+    },
+    // Staff Kaprodi (total 3 Staff_Kaprodi)
+    {
       nip: "199406182021032005",
       nama_lengkap: "Staff Kaprodi RPL",
+      jabatan: "Staff Kaprodi RPL",
       email: "staff.kaprodi@upi.edu",
-      role: "Staff_Kaprodi",
+      role: "Staff_Kaprodi" as const,
       password: passwordHash,
     },
-  });
-
-  await client.users.create({
-    data: {
+    {
+      nip: "199609112022032008",
+      nama_lengkap: "Nisa Rahmawati, S.Pd.",
+      pangkat_golongan: "Penata Muda - III/a",
+      jabatan: "Staff Administrasi Kaprodi RPL",
+      email: "staff.kaprodi2@upi.edu",
+      role: "Staff_Kaprodi" as const,
+      password: passwordHash,
+    },
+    {
+      nip: "199512032022031007",
+      nama_lengkap: "Galih Pratama, S.Kom.",
+      pangkat_golongan: "Penata Muda - III/a",
+      jabatan: "Staff Operasional Kaprodi RPL",
+      email: "staff.kaprodi3@upi.edu",
+      role: "Staff_Kaprodi" as const,
+      password: passwordHash,
+    },
+    // Mahasiswa (total 4 Mahasiswa)
+    {
       nip: "2105001",
       nama_lengkap: "Mahasiswa RPL",
+      jabatan: "Mahasiswa S1 RPL",
       email: "mahasiswa.rpl@students.upi.edu",
-      role: "Mahasiswa",
+      role: "Mahasiswa" as const,
       password: passwordHash,
     },
-  });
-
-  await client.users.create({
-    data: {
+    {
+      nip: "2205014",
+      nama_lengkap: "Rafli Fauzan Ramadhan",
+      jabatan: "Mahasiswa S1 RPL",
+      email: "rafli.fauzan@students.upi.edu",
+      role: "Mahasiswa" as const,
+      password: passwordHash,
+    },
+    {
+      nip: "2205028",
+      nama_lengkap: "Siti Nurhaliza Putri",
+      jabatan: "Mahasiswa S1 RPL",
+      email: "siti.nurhaliza@students.upi.edu",
+      role: "Mahasiswa" as const,
+      password: passwordHash,
+    },
+    {
+      nip: "2305042",
+      nama_lengkap: "Bagas Setiawan",
+      jabatan: "Mahasiswa S1 RPL",
+      email: "bagas.setiawan@students.upi.edu",
+      role: "Mahasiswa" as const,
+      password: passwordHash,
+    },
+    // Admin SSO (total 3 Admin_SSO)
+    {
       nip: "199605152022031004",
       nama_lengkap: "Admin Integrasi SSO",
+      jabatan: "Administrator Integrasi SSO",
       email: "admin.sso@upi.edu",
-      role: "Admin_SSO",
+      role: "Admin_SSO" as const,
       password: passwordHash,
     },
-  });
+    {
+      nip: "199703202023031009",
+      nama_lengkap: "Fajar Nugroho, S.Kom.",
+      pangkat_golongan: "Penata Muda - III/a",
+      jabatan: "Operator Integrasi SSO",
+      email: "sso.ops@upi.edu",
+      role: "Admin_SSO" as const,
+      password: passwordHash,
+    },
+    {
+      nip: "199411282021032011",
+      nama_lengkap: "Dewi Lestari, S.T.",
+      pangkat_golongan: "Penata Muda Tk. I - III/b",
+      jabatan: "Administrator Keamanan & SSO",
+      email: "sso.security@upi.edu",
+      role: "Admin_SSO" as const,
+      password: passwordHash,
+    },
+  ];
+  await client.users.createMany({ data: additionalNonLecturerUsersData });
 
   // 2. Seed Master Target & Format Bukti (T-01 .. T-05)
   const targetT01 = await client.master_target.create({
@@ -664,7 +767,11 @@ export async function runSeed(client: PrismaClient = prisma) {
   });
 
   return {
-    usersCount: allLecturers.length + 4,
+    usersCount:
+      allLecturers.length +
+      additionalKaprodiData.length +
+      1 +
+      additionalNonLecturerUsersData.length,
     targetsCount: 5,
     ticketsCount: 7,
     meetingsCount: 4,

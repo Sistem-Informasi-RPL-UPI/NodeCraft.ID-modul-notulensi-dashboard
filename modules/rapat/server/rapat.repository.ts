@@ -213,25 +213,41 @@ export async function findRapatById(id: string): Promise<RapatItem | null> {
   return row ? mapRapatRecord(row) : null;
 }
 
+const OFFICIAL_KAPRODI_RPL_NIP = "920190219910328101";
+
 export async function findKaprodiUserId(): Promise<string | null> {
-  const kaprodi = await prisma.users.findFirst({
-    where: { role: "Kaprodi" },
+  const official = await prisma.users.findFirst({
+    where: { role: "Kaprodi", nip: OFFICIAL_KAPRODI_RPL_NIP },
     select: { id: true },
   });
-  return kaprodi?.id ?? null;
+  if (official) return official.id;
+
+  const fallback = await prisma.users.findFirst({
+    where: { role: "Kaprodi" },
+    orderBy: { nama_lengkap: "asc" },
+    select: { id: true },
+  });
+  return fallback?.id ?? null;
 }
 
 export async function findKaprodiSigner(): Promise<{
   namaLengkap: string;
   nip: string;
 }> {
-  const kaprodi = await prisma.users.findFirst({
-    where: { role: "Kaprodi" },
+  const official = await prisma.users.findFirst({
+    where: { role: "Kaprodi", nip: OFFICIAL_KAPRODI_RPL_NIP },
     select: { nama_lengkap: true, nip: true },
   });
+  const kaprodi =
+    official ??
+    (await prisma.users.findFirst({
+      where: { role: "Kaprodi" },
+      orderBy: { nama_lengkap: "asc" },
+      select: { nama_lengkap: true, nip: true },
+    }));
   return {
     namaLengkap: kaprodi?.nama_lengkap ?? "M. Iqbal Ardimansyah, S.T., M.Kom.",
-    nip: kaprodi?.nip ?? "920190219910328101",
+    nip: kaprodi?.nip ?? OFFICIAL_KAPRODI_RPL_NIP,
   };
 }
 
